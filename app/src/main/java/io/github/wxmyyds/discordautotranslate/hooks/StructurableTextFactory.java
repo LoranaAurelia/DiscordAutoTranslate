@@ -27,6 +27,7 @@ public final class StructurableTextFactory {
 
     private static volatile Constructor<?> sPrimitiveCtor;
     private static volatile Constructor<?> sAnnotatedCtor;
+    private static volatile Constructor<?> sTextCtor;
 
     private StructurableTextFactory() {
     }
@@ -37,6 +38,7 @@ public final class StructurableTextFactory {
         Class<?> annotatedClass = Reflect.loadClass(cl, config.typeClass("AnnotatedStructurableText"));
         sPrimitiveCtor = ctorOf(primitiveClass, String.class);
         sAnnotatedCtor = ctorOf(annotatedClass, List.class);
+        sTextCtor = ctorOf(Reflect.loadClass(cl, config.typeClass("TextContentNode")), String.class);
 
     }
 
@@ -57,6 +59,7 @@ public final class StructurableTextFactory {
     public static void reset() {
         sPrimitiveCtor = null;
         sAnnotatedCtor = null;
+        sTextCtor = null;
     }
 
     /** 构造 {@code PrimitiveStructurableText(text)}；不可用时返回 null。 */
@@ -99,6 +102,12 @@ public final class StructurableTextFactory {
     @Nullable
     static Object forPlannedTranslation(@Nullable Object original, String translated,
                                        @Nullable TextExtractor.Result extracted) {
+        return forPlannedTranslation(original, translated, extracted, false);
+    }
+
+    @Nullable
+    static Object forPlannedTranslation(@Nullable Object original, String translated,
+                                       @Nullable TextExtractor.Result extracted, boolean bilingual) {
         if (original == null || translated == null || extracted == null) {
             return rejectFactory("INVALID_INPUT");
         }
@@ -108,13 +117,30 @@ public final class StructurableTextFactory {
             if (extracted.tree == null) return rejectFactory("MISSING_TREE");
             List<Object> replaced = ContentNodes.replacePlanned(extracted.tree, translated);
             if (replaced == null) return null; // Already classified at the content replacement boundary.
+            if (bilingual) {
+                // Preserve the two native node trees; extracted.text contains internal markers.
+                try {
+                    Constructor<?> textCtor = sTextCtor;
+                    if (textCtor == null) return rejectFactory("TEXT_CONSTRUCTOR");
+                    List<Object> both = new java.util.ArrayList<>();
+                    for (io.github.wxmyyds.discordautotranslate.core.ContentTree.Node node
+                            : extracted.tree.root.children) {
+                        both.add(node.original);
+                    }
+                    both.add(textCtor.newInstance("\n\n"));
+                    both.addAll(replaced);
+                    replaced = both;
+                } catch (ReflectiveOperationException | RuntimeException failure) {
+                    return rejectFactory("BILINGUAL_CONSTRUCTOR");
+                }
+            }
             Object out = annotated(replaced);
             return out == null ? rejectFactory("ANNOTATED_CONSTRUCTOR") : out;
         }
 
         // 2) 原始是 Primitive：直接给纯文本。
         if (ContentNodes.isPrimitive(original)) {
-            Object out = primitive(translated);
+            Object out = primitive(bilingual ? extracted.text + "\n\n" + translated : translated);
             return out == null ? rejectFactory("PRIMITIVE_CONSTRUCTOR") : out;
         }
 

@@ -162,6 +162,9 @@ public final class HookConfiguration {
                 throw new JSONException("Poll hooks need enabled instance targets");
             }
             int count = spec.getJSONObject("target").getInt("parameterCount");
+            if (spec.has("structuredText") && !(spec.get("structuredText") instanceof Boolean)) {
+                throw new JSONException("structuredText must be boolean");
+            }
             if ("poll.bind".equals(id)) {
                 validateIndex(spec, "accessoryArgument", count);
                 for (String path : new String[]{"messageIdPath", "textPath", "hostPath", "textViewPath", "optionsPath"})

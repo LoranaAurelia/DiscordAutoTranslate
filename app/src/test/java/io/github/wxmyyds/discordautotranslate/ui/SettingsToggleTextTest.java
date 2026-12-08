@@ -74,8 +74,8 @@ public class SettingsToggleTextTest {
     }
 
     @Test
-    public void settingsUsesSwitchesForAllThreeExistingBooleanInputs() throws Exception {
-        for (String field : new String[]{"enabledInput", "loggingInput", "streamingInput"}) {
+    public void settingsUsesSwitchesForAllBooleanInputs() throws Exception {
+        for (String field : new String[]{"enabledInput", "loggingInput", "streamingInput", "bilingualInput"}) {
             assertEquals(Switch.class, SettingsActivity.class.getDeclaredField(field).getType());
         }
     }

@@ -1,0 +1,763 @@
+{
+  "schemaVersion": 1,
+  "versionCode": 356011,
+  "requiredHooks": [
+    "message.bind",
+    "message.render",
+    "message.textConversion",
+    "embed.bind",
+    "poll.bind",
+    "poll.answerBind",
+    "poll.textSet",
+    "poll.accessibilitySet"
+  ],
+  "iconClick": {
+    "enabled": true,
+    "protocol": "constructorProxy",
+    "spanClass": "nk.d",
+    "requiredSuperclass": "android.text.style.ClickableSpan",
+    "interfaces": [
+      "cj.b"
+    ],
+    "constructor": {
+      "parameterTypes": [
+        "java.lang.Integer",
+        "java.lang.Integer",
+        "java.lang.Integer",
+        "java.lang.Boolean",
+        "kotlin.jvm.functions.Function1",
+        "kotlin.jvm.functions.Function1",
+        "int"
+      ],
+      "arguments": [
+        {
+          "kind": "null"
+        },
+        {
+          "kind": "null"
+        },
+        {
+          "kind": "null"
+        },
+        {
+          "kind": "null"
+        },
+        {
+          "kind": "null"
+        },
+        {
+          "kind": "callback",
+          "interface": "kotlin.jvm.functions.Function1",
+          "method": "invoke",
+          "action": "toggleTranslation"
+        },
+        {
+          "kind": "integer",
+          "value": 255
+        }
+      ]
+    }
+  },
+  "hooks": {
+    "message.bind": {
+      "target": {
+        "class": "com.discord.chat.presentation.message.MessageView",
+        "name": "e",
+        "static": false,
+        "parameterCount": 7,
+        "returnType": "void",
+        "parameterTypes": {
+          "0": "com.discord.chat.bridge.Message",
+          "1": "yc.c",
+          "2": "vb.b",
+          "3": "jc.c",
+          "4": "kotlin.jvm.functions.Function0",
+          "5": "boolean",
+          "6": "boolean"
+        }
+      },
+      "modelArgument": 0,
+      "messageIdGetter": "getId",
+      "contentGetter": "getContent",
+      "editedTimestampGetter": "getEditedTimestamp",
+      "referencedMessage": {
+        "accessor": "getReferencedMessage",
+        "loadedClass": "ua.c",
+        "messageField": "a",
+        "messageIdGetter": "getId",
+        "contentField": "b",
+        "messageContentGetter": "getContent",
+        "editedTimestampGetter": "getEditedTimestamp"
+      },
+      "replyPreviewField": "v",
+      "replyPreviewBindingField": "U",
+      "replyPreviewTextField": "M"
+    },
+    "message.render": {
+      "shadowViewGetter": "getShadowView",
+      "target": {
+        "class": "com.discord.chat.presentation.message.view.MessageContentView",
+        "name": "d",
+        "static": true,
+        "parameterCount": 38,
+        "returnType": "void",
+        "parameterTypes": {
+          "0": "com.discord.chat.presentation.message.view.MessageContentView",
+          "1": "ec.h0",
+          "2": "db.h",
+          "3": "java.lang.String",
+          "4": "boolean",
+          "5": "boolean",
+          "6": "boolean",
+          "7": "boolean",
+          "8": "boolean",
+          "9": "kotlin.jvm.functions.Function1",
+          "10": "kotlin.jvm.functions.Function1",
+          "11": "f50.b",
+          "12": "f50.b",
+          "13": "kotlin.jvm.functions.Function1",
+          "14": "kotlin.jvm.functions.Function2",
+          "15": "f50.d",
+          "16": "kotlin.jvm.functions.Function1",
+          "17": "kotlin.jvm.functions.Function1",
+          "18": "kotlin.jvm.functions.Function1",
+          "19": "kotlin.jvm.functions.Function0",
+          "20": "kotlin.jvm.functions.Function1",
+          "21": "kotlin.jvm.functions.Function1",
+          "22": "kotlin.jvm.functions.Function1",
+          "23": "kotlin.jvm.functions.Function1",
+          "24": "kotlin.jvm.functions.Function1",
+          "25": "kotlin.jvm.functions.Function1",
+          "26": "int",
+          "27": "int",
+          "28": "boolean",
+          "29": "java.lang.String",
+          "30": "java.lang.String",
+          "31": "java.lang.Integer",
+          "32": "gb.c",
+          "33": "xk.i",
+          "34": "java.lang.Float",
+          "35": "boolean",
+          "36": "int",
+          "37": "int"
+        }
+      },
+      "identitySource": "argument",
+      "viewArgument": 0,
+      "contentArgument": 2,
+      "messageIdArgument": 3
+    },
+    "message.textConversion": {
+      "target": {
+        "class": "x6.a",
+        "name": "D0",
+        "static": true,
+        "parameterCount": 31,
+        "returnType": "rm.c",
+        "parameterTypes": {
+          "0": "db.h",
+          "1": "android.content.Context",
+          "2": "java.lang.String",
+          "3": "boolean",
+          "4": "boolean",
+          "5": "boolean",
+          "6": "boolean",
+          "7": "android.text.TextPaint",
+          "8": "boolean",
+          "9": "kotlin.jvm.functions.Function1",
+          "10": "kotlin.jvm.functions.Function1",
+          "11": "f50.b",
+          "12": "f50.b",
+          "13": "kotlin.jvm.functions.Function1",
+          "14": "kotlin.jvm.functions.Function2",
+          "15": "f50.d",
+          "16": "kotlin.jvm.functions.Function1",
+          "17": "kotlin.jvm.functions.Function1",
+          "18": "kotlin.jvm.functions.Function1",
+          "19": "kotlin.jvm.functions.Function1",
+          "20": "kotlin.jvm.functions.Function1",
+          "21": "kotlin.jvm.functions.Function1",
+          "22": "kotlin.jvm.functions.Function1",
+          "23": "kotlin.jvm.functions.Function0",
+          "24": "kotlin.jvm.functions.Function1",
+          "25": "xk.i",
+          "26": "float",
+          "27": "java.lang.Float",
+          "28": "boolean",
+          "29": "cd.h",
+          "30": "int"
+        }
+      },
+      "contentArgument": 0,
+      "contextArgument": 1,
+      "messageIdArgument": 2
+    },
+    "poll.bind": {
+      "enabled": true,
+      "target": {
+        "class": "wc.t0",
+        "name": "v",
+        "static": false,
+        "parameterCount": 5,
+        "returnType": "void",
+        "parameterTypes": {
+          "0": "ec.i0",
+          "1": "cc.p",
+          "2": "cc.p",
+          "3": "a70.i",
+          "4": "cc.t"
+        }
+      },
+      "accessoryArgument": 0,
+      "optionsPath": [
+        "h"
+      ],
+      "messageIdPath": [
+        "e"
+      ],
+      "textPath": [
+        "g",
+        "b",
+        "a"
+      ],
+      "hostPath": [
+        "u"
+      ],
+      "textViewPath": [
+        "u",
+        "U",
+        "w"
+      ],
+      "structuredText": true
+    },
+    "poll.answerBind": {
+      "enabled": true,
+      "target": {
+        "class": "tc.e",
+        "name": "h",
+        "static": false,
+        "parameterCount": 2,
+        "returnType": "void",
+        "parameterTypes": {
+          "0": "h6.g1",
+          "1": "int"
+        }
+      },
+      "holderArgument": 0,
+      "positionArgument": 1,
+      "itemsPath": [
+        "d"
+      ],
+      "messageIdPath": [
+        "a"
+      ],
+      "answerIdPath": [
+        "c",
+        "a"
+      ],
+      "textPath": [
+        "c",
+        "b",
+        "a"
+      ],
+      "holderBindingPath": [
+        "u"
+      ],
+      "textBindingClass": "ib.e0",
+      "textViewPath": [
+        "v"
+      ],
+      "imageBindingClass": "ib.c0",
+      "imageViewPath": [
+        "i"
+      ],
+      "structuredText": true
+    },
+    "poll.textSet": {
+      "enabled": true,
+      "target": {
+        "class": "android.widget.TextView",
+        "name": "setText",
+        "static": false,
+        "parameterCount": 1,
+        "returnType": "void",
+        "parameterTypes": {
+          "0": "java.lang.CharSequence"
+        }
+      },
+      "contentArgument": 0
+    },
+    "poll.accessibilitySet": {
+      "enabled": true,
+      "target": {
+        "class": "android.view.View",
+        "name": "setContentDescription",
+        "static": false,
+        "parameterCount": 1,
+        "returnType": "void",
+        "parameterTypes": {
+          "0": "java.lang.CharSequence"
+        }
+      },
+      "contentArgument": 0
+    },
+    "embed.bind": {
+      "enabled": true,
+      "target": {
+        "class": "ic.u",
+        "name": "b",
+        "static": false,
+        "parameterCount": 34,
+        "returnType": "void",
+        "parameterTypes": {
+          "0": "ec.h0",
+          "1": "fa.c",
+          "2": "long",
+          "3": "java.lang.String",
+          "4": "int",
+          "5": "int",
+          "6": "int",
+          "7": "boolean",
+          "8": "boolean",
+          "9": "boolean",
+          "10": "boolean",
+          "11": "boolean",
+          "12": "boolean",
+          "13": "cc.p",
+          "14": "cc.p",
+          "15": "cc.m",
+          "16": "c9.e",
+          "17": "android.view.View$OnLongClickListener",
+          "18": "i2.c",
+          "19": "wc.o",
+          "20": "wc.o",
+          "21": "cc.h",
+          "22": "wc.o",
+          "23": "cc.r",
+          "24": "cc.s",
+          "25": "wc.o",
+          "26": "wc.o",
+          "27": "wc.o",
+          "28": "bb.c",
+          "29": "double",
+          "30": "boolean",
+          "31": "boolean",
+          "32": "boolean",
+          "33": "boolean"
+        }
+      },
+      "inputSource": "arguments",
+      "modelArgument": 1,
+      "messageIdArgument": 3,
+      "host": {
+        "source": "this"
+      }
+    }
+  },
+  "types": {
+    "StructurableText": "db.h",
+    "PrimitiveStructurableText": "db.e",
+    "AnnotatedStructurableText": "db.b",
+    "TextContentNode": "ba.d5",
+    "UserOrRoleMentionContentNode": "ba.p5",
+    "StrongContentNode": "ba.x4",
+    "LHeadingContentNode": "ba.w0",
+    "StrikethroughContentNode": "ba.u4",
+    "InlineCodeContentNode": "ba.t0",
+    "CodeBlockContentNode": "ba.r",
+    "SubtextContentNode": "ba.a5",
+    "LinkContentNode": "ba.c1",
+    "BulletListContentNode": "ba.i",
+    "HeadingContentNode": "ba.q0",
+    "SpoilerContentNode": "ba.m4",
+    "UnicodeEmojiContentNode": "ba.m5",
+    "CustomEmojiContentNode": "ba.b0",
+    "ParagraphContentNode": "ba.g4",
+    "EmphasisContentNode": "ba.g0",
+    "BlockQuoteContentNode": "ba.f",
+    "UnderlineContentNode": "ba.j5",
+    "RecyclerViewViewHolder": "h6.g1",
+    "RecyclerViewLayoutParams": "h6.r0",
+    "RecyclerViewAdapter": "h6.i0",
+    "RecyclerViewAdapterObservable": "h6.j0",
+    "MessageContentViewHolder": "wc.r0",
+    "Message": "com.discord.chat.bridge.Message",
+    "GuildId": "com.discord.primitives.GuildId",
+    "Embed": "fa.c",
+    "EmbedField": "fa.o",
+    "RecyclerView": "androidx.recyclerview.widget.RecyclerView",
+    "MessageAccessoriesView": "com.discord.chat.presentation.message.MessageAccessoriesView",
+    "MessageView": "com.discord.chat.presentation.message.MessageView"
+  },
+  "nodeConstructors": {
+    "StrongContentNode": {
+      "parameterTypes": [
+        "int",
+        "java.util.List"
+      ],
+      "arguments": [
+        {
+          "kind": "integer",
+          "value": 1
+        },
+        {
+          "kind": "children"
+        }
+      ]
+    },
+    "StrikethroughContentNode": {
+      "parameterTypes": [
+        "int",
+        "java.util.List"
+      ],
+      "arguments": [
+        {
+          "kind": "integer",
+          "value": 1
+        },
+        {
+          "kind": "children"
+        }
+      ]
+    },
+    "SubtextContentNode": {
+      "parameterTypes": [
+        "int",
+        "java.util.List"
+      ],
+      "arguments": [
+        {
+          "kind": "integer",
+          "value": 1
+        },
+        {
+          "kind": "children"
+        }
+      ]
+    },
+    "ParagraphContentNode": {
+      "parameterTypes": [
+        "int",
+        "java.util.List"
+      ],
+      "arguments": [
+        {
+          "kind": "integer",
+          "value": 1
+        },
+        {
+          "kind": "children"
+        }
+      ]
+    },
+    "EmphasisContentNode": {
+      "parameterTypes": [
+        "int",
+        "java.util.List"
+      ],
+      "arguments": [
+        {
+          "kind": "integer",
+          "value": 1
+        },
+        {
+          "kind": "children"
+        }
+      ]
+    },
+    "BlockQuoteContentNode": {
+      "parameterTypes": [
+        "int",
+        "java.util.List"
+      ],
+      "arguments": [
+        {
+          "kind": "integer",
+          "value": 1
+        },
+        {
+          "kind": "children"
+        }
+      ]
+    },
+    "UnderlineContentNode": {
+      "parameterTypes": [
+        "int",
+        "java.util.List"
+      ],
+      "arguments": [
+        {
+          "kind": "integer",
+          "value": 1
+        },
+        {
+          "kind": "children"
+        }
+      ]
+    },
+    "LHeadingContentNode": {
+      "parameterTypes": [
+        "int",
+        "int",
+        "java.lang.String",
+        "java.util.List"
+      ],
+      "arguments": [
+        {
+          "kind": "integer",
+          "value": 7
+        },
+        {
+          "kind": "field",
+          "name": "a"
+        },
+        {
+          "kind": "field",
+          "name": "b"
+        },
+        {
+          "kind": "children"
+        }
+      ]
+    },
+    "LinkContentNode": {
+      "parameterTypes": [
+        "int",
+        "java.util.List",
+        "ba.x3",
+        "java.lang.Integer",
+        "wa.c",
+        "java.lang.Integer",
+        "java.lang.Boolean",
+        "java.lang.Integer",
+        "java.lang.Boolean",
+        "java.lang.String",
+        "boolean"
+      ],
+      "arguments": [
+        {
+          "kind": "integer",
+          "value": 1023
+        },
+        {
+          "kind": "children"
+        },
+        {
+          "kind": "field",
+          "name": "b"
+        },
+        {
+          "kind": "field",
+          "name": "c"
+        },
+        {
+          "kind": "field",
+          "name": "d"
+        },
+        {
+          "kind": "field",
+          "name": "e"
+        },
+        {
+          "kind": "field",
+          "name": "f"
+        },
+        {
+          "kind": "field",
+          "name": "g"
+        },
+        {
+          "kind": "field",
+          "name": "h"
+        },
+        {
+          "kind": "field",
+          "name": "i"
+        },
+        {
+          "kind": "field",
+          "name": "j"
+        }
+      ]
+    },
+    "BulletListContentNode": {
+      "parameterTypes": [
+        "int",
+        "java.lang.Long",
+        "boolean",
+        "java.util.List"
+      ],
+      "arguments": [
+        {
+          "kind": "integer",
+          "value": 7
+        },
+        {
+          "kind": "field",
+          "name": "a"
+        },
+        {
+          "kind": "field",
+          "name": "b"
+        },
+        {
+          "kind": "children"
+        }
+      ]
+    },
+    "HeadingContentNode": {
+      "parameterTypes": [
+        "java.util.List",
+        "int",
+        "int"
+      ],
+      "arguments": [
+        {
+          "kind": "children"
+        },
+        {
+          "kind": "integer",
+          "value": 3
+        },
+        {
+          "kind": "field",
+          "name": "a"
+        }
+      ]
+    },
+    "SpoilerContentNode": {
+      "parameterTypes": [
+        "int",
+        "java.util.List",
+        "java.lang.Integer",
+        "java.lang.String",
+        "java.lang.String"
+      ],
+      "arguments": [
+        {
+          "kind": "integer",
+          "value": 15
+        },
+        {
+          "kind": "children"
+        },
+        {
+          "kind": "field",
+          "name": "b"
+        },
+        {
+          "kind": "field",
+          "name": "c"
+        },
+        {
+          "kind": "field",
+          "name": "d"
+        }
+      ]
+    }
+  },
+  "accessors": {
+    "Message": {
+      "getId": "getId-3Eiw7ao",
+      "getChannelId": "getChannelId-o4g7jtM",
+      "getGuildId": "getGuildId-qOKuAAo"
+    },
+    "GuildId": {
+      "asString": "toString"
+    },
+    "RecyclerViewViewHolder": {
+      "getBindingAdapterPosition": "f",
+      "getAbsoluteAdapterPosition": "e"
+    },
+    "RecyclerViewAdapterObservable": {
+      "notifyItemChanged": "d"
+    },
+    "RecyclerView": {
+      "isComputingLayout": "Z",
+      "consumePendingUpdates": "t",
+      "getAdapter": "getAdapter",
+      "getChildCount": "getChildCount",
+      "getChildAt": "getChildAt"
+    }
+  },
+  "fields": {
+    "Embed": {
+      "getDescription": "j",
+      "getTitle": "f",
+      "getFields": "g"
+    },
+    "EmbedField": {
+      "getName": "c",
+      "getValue": "d"
+    },
+    "RecyclerViewViewHolder": {
+      "itemView": "a",
+      "bindingAdapter": "s",
+      "recyclerView": "r"
+    },
+    "RecyclerViewLayoutParams": {
+      "viewHolder": "d"
+    },
+    "RecyclerViewAdapter": {
+      "observable": "a"
+    },
+    "RecyclerView": {
+      "layoutSuppressed": "c0",
+      "interceptRequestLayoutDepth": "a0"
+    },
+    "MessageContentViewHolder": {
+      "bindCache": "v"
+    },
+    "PrimitiveStructurableText": {
+      "getContent": "a"
+    },
+    "AnnotatedStructurableText": {
+      "getContent": "a"
+    },
+    "TextContentNode": {
+      "getContent": "a"
+    },
+    "StrongContentNode": {
+      "getContent": "a"
+    },
+    "LHeadingContentNode": {
+      "getContent": "c"
+    },
+    "StrikethroughContentNode": {
+      "getContent": "a"
+    },
+    "SubtextContentNode": {
+      "getContent": "a"
+    },
+    "LinkContentNode": {
+      "getContent": "a"
+    },
+    "BulletListContentNode": {
+      "getItems": "c"
+    },
+    "HeadingContentNode": {
+      "getContent": "b"
+    },
+    "SpoilerContentNode": {
+      "getContent": "a"
+    },
+    "UnicodeEmojiContentNode": {
+      "getEmojiAnchor": "c"
+    },
+    "CustomEmojiContentNode": {
+      "getAlt": "c"
+    },
+    "ParagraphContentNode": {
+      "getContent": "a"
+    },
+    "EmphasisContentNode": {
+      "getContent": "a"
+    },
+    "BlockQuoteContentNode": {
+      "getContent": "a"
+    },
+    "UnderlineContentNode": {
+      "getContent": "a"
+    }
+  }
+}

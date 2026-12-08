@@ -383,7 +383,9 @@ public final class MessageHooks {
                                         && !HookBridge.get().showingOriginal(messageId, e)) ? e.translatedText : null;
                                 if (translated != null) {
                                     Object replacement = StructurableTextFactory.forPlannedTranslation(
-                                            original, translated, extracted);
+                                            original, translated, extracted,
+                                            HookBridge.get().bilingualDisplay() && !replyConversion
+                                                    && !PollHooks.accessibilityConversion(source));
                                     if (replacement != null) {
                                         ProjectLog.info("message translation replacement applied"
                                                 + " route=" + (replyConversion ? "reply-canonical" : "body")

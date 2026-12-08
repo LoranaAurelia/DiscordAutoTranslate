@@ -55,7 +55,7 @@ public class ProtocolsTest {
                 "hii everyone", Config.DEF_SYSTEM_PROMPT, Config.DEF_MODEL);
         JSONObject json = new JSONObject(body);
         assertEquals(Config.DEF_MODEL, json.getString("model"));
-        assertEquals(0, json.getDouble("temperature"), 0.0);
+        assertFalse(json.has("temperature"));
         assertFalse("频率惩罚与逐块照译重复内容冲突", json.has("frequency_penalty"));
         // 流式：非流式接口生成完成前零字节返回，慢速供应商上长消息会被
         // 总时长超时掐断；流式下读超时按字节间隔计算。
@@ -93,7 +93,7 @@ public class ProtocolsTest {
                 json.getString("instructions"));
         assertEquals(Protocols.WRAPPER_OPEN + "hii everyone" + Protocols.WRAPPER_CLOSE,
                 json.getString("input"));
-        assertEquals(0, json.getDouble("temperature"), 0.0);
+        assertFalse(json.has("temperature"));
         assertFalse("Responses 接口不接受 frequency_penalty", json.has("frequency_penalty"));
         assertFalse("Responses 接口没有 messages 字段", json.has("messages"));
         assertTrue("Responses 请求默认启用流式", json.getBoolean("stream"));

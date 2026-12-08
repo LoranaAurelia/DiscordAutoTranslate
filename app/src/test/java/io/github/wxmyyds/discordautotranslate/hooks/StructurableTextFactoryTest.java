@@ -35,6 +35,7 @@ public class StructurableTextFactoryTest {
         StructurableTextFactory.reset();
         setConstructor("sAnnotatedCtor", AnnotatedStructurableText.class.getConstructor(List.class));
         setConstructor("sPrimitiveCtor", PrimitiveStructurableText.class.getConstructor(String.class));
+        setConstructor("sTextCtor", TextContentNode.class.getConstructor(String.class));
     }
 
     @After
@@ -245,6 +246,34 @@ public class StructurableTextFactoryTest {
         assertTrue(out instanceof AnnotatedStructurableText);
         assertEquals(translation, ((TextContentNode) ((AnnotatedStructurableText) out)
                 .getContent().get(0)).getContent());
+    }
+
+    @Test
+    public void bilingualPrimitivePreservesSourceAndTranslation() {
+        PrimitiveStructurableText original = new PrimitiveStructurableText("hello");
+        Object result = StructurableTextFactory.forPlannedTranslation(original, "你好",
+                TextExtractor.extract(original), true);
+        assertNotNull(result);
+        assertEquals("hello\n\n你好", ((PrimitiveStructurableText) result).getContent());
+        assertEquals("hello", original.getContent());
+    }
+
+    @Test
+    public void bilingualAnnotatedRetainsBothNativeTrees() {
+        TextContentNode text = new TextContentNode("hello");
+        EmojiContentNode emoji = new EmojiContentNode("1");
+        AnnotatedStructurableText original = new AnnotatedStructurableText(list(text, emoji));
+        Object result = StructurableTextFactory.forPlannedTranslation(original, "你好<keep1/>",
+                TextExtractor.extract(original), true);
+        assertNotNull(result);
+        List<?> both = ((AnnotatedStructurableText) result).getContent();
+        assertEquals(5, both.size());
+        assertSame(text, both.get(0));
+        assertSame(emoji, both.get(1));
+        assertEquals("\n\n", ((TextContentNode) both.get(2)).getContent());
+        assertEquals("你好", ((TextContentNode) both.get(3)).getContent());
+        assertSame(emoji, both.get(4));
+        assertEquals(2, original.getContent().size());
     }
 
     @Test

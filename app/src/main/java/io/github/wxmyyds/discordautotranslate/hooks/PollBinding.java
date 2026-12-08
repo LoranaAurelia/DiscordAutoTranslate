@@ -11,15 +11,19 @@ final class PollBinding {
     final String messageId;
     final String slot;
     final String text;
+    final Object source;
+    final boolean structured;
     final Object host;
     final Object receiver;
     final boolean accessibility;
 
-    private PollBinding(String messageId, String slot, String text, Object host,
-                        Object receiver, boolean accessibility) {
+    private PollBinding(String messageId, String slot, Object text, Object host,
+                        Object receiver, boolean accessibility, boolean structured) {
         this.messageId = messageId;
         this.slot = slot;
-        this.text = text;
+        this.structured = structured;
+        this.source = text;
+        this.text = structured ? null : string(text);
         this.host = host;
         this.receiver = receiver;
         this.accessibility = accessibility;
@@ -46,7 +50,8 @@ final class PollBinding {
         Object text = path(accessory, spec.getJSONArray("textPath"));
         Object host = path(holder, spec.getJSONArray("hostPath"));
         Object receiver = path(holder, spec.getJSONArray("textViewPath"));
-        return new PollBinding(id, "question", string(text), host, receiver, false);
+        return new PollBinding(id, "question", text, host, receiver, false,
+                spec.optBoolean("structuredText", false));
     }
 
     static PollBinding answer(Object adapter, List<?> args, JSONObject spec) throws Exception {
@@ -65,7 +70,7 @@ final class PollBinding {
         if (answerId == null || answerId.isEmpty() || answerId.indexOf('\u0000') >= 0) {
             throw new IllegalStateException("Invalid Poll answer identity");
         }
-        String text = string(path(item, spec.getJSONArray("textPath")));
+        Object text = path(item, spec.getJSONArray("textPath"));
         Object holder = argument(args, spec.getInt("holderArgument"));
         Object binding = path(holder, spec.getJSONArray("holderBindingPath"));
         boolean accessibility;
@@ -78,14 +83,15 @@ final class PollBinding {
             throw new IllegalStateException("Unknown configured Poll answer binding type");
         }
         Object receiver = path(binding, viewPath);
-        return new PollBinding(id, "answer:" + answerId, text, receiver, receiver, accessibility);
+        return new PollBinding(id, "answer:" + answerId, text, receiver, receiver, accessibility,
+                spec.optBoolean("structuredText", false));
     }
 
     /** Native setter must match both its exact receiver and captured raw input. */
     boolean matches(Object view, Object input, boolean accessibilitySetter) {
         return view == receiver && accessibility == accessibilitySetter
-                && (input == null || input instanceof String)
-                && java.util.Objects.equals(text, input);
+                && (structured ? input instanceof CharSequence
+                : (input == null || input instanceof String) && java.util.Objects.equals(text, input));
     }
 
     static Object path(Object object, JSONArray fields) throws Exception {
@@ -124,6 +130,24 @@ final class PollBinding {
         Object list = path(accessory, spec.getJSONArray("optionsPath"));
         if (!(list instanceof List<?>)) throw new IllegalStateException("Poll option list unavailable");
         return (List<?>) list;
+    }
+
+    Object originalContent() {
+        return originalContent(source, structured);
+    }
+
+    private static Object originalContent(Object source, boolean structured) {
+        if (source == null) return null;
+        if (structured) return source;
+        String raw = string(source);
+        Object result = StructurableTextFactory.primitive(raw);
+        if (result == null) throw new IllegalStateException("Poll structured input construction failed");
+        return result;
+    }
+
+    static Object optionOriginal(Object item, JSONObject spec) throws Exception {
+        Object source = path(item, spec.getJSONArray("textPath"));
+        return originalContent(source, spec.optBoolean("structuredText", false));
     }
 
     static String optionText(Object item, JSONObject spec) throws Exception {

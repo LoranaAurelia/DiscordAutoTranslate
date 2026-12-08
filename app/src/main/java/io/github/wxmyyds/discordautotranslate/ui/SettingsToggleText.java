@@ -8,7 +8,8 @@ final class SettingsToggleText {
     enum Setting {
         TRANSLATION(R.string.label_translation, R.string.hint_translation_on, R.string.hint_translation_off),
         LOGGING(R.string.label_logging, R.string.hint_logging_on, R.string.hint_logging_off),
-        STREAMING(R.string.label_streaming, R.string.hint_streaming_on, R.string.hint_streaming_off);
+        STREAMING(R.string.label_streaming, R.string.hint_streaming_on, R.string.hint_streaming_off),
+        BILINGUAL(R.string.label_bilingual, R.string.hint_bilingual_on, R.string.hint_bilingual_off);
 
         final int title;
         final int onDescription;

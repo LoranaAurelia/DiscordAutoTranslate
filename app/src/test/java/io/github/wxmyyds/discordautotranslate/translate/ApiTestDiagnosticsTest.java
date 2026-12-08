@@ -458,7 +458,9 @@ public class ApiTestDiagnosticsTest {
                             status, status == 200 ? "TranslationException" : "UpstreamHttpException");
                     if (status == 200) {
                         assertEntries(enabled, start(kind, CHAT, false),
-                                "api.http.response httpStatus=200", completion(result));
+                                "api.http.response httpStatus=200",
+                                "api.provider.error details=" + new JSONObject().put("message", PRIVATE_BODY),
+                                completion(result));
                     } else {
                         assertEntries(enabled, start(kind, CHAT, false),
                                 "api.http.response httpStatus=" + status,
@@ -831,7 +833,8 @@ public class ApiTestDiagnosticsTest {
             Entry entry = entries.get(i);
             assertEquals("DiscordAutoTranslate", entry.tag);
             assertEquals(messages[i], entry.message);
-            boolean upstreamBodyLine = entry.message.startsWith("api.upstream.error httpStatus=");
+            boolean upstreamBodyLine = entry.message.startsWith("api.upstream.error httpStatus=")
+                    || entry.message.startsWith("api.provider.error ");
             assertEquals(messages[i].contains("outcome=FAILURE") || upstreamBodyLine
                     ? Log.WARN : Log.INFO, entry.priority);
             if (!upstreamBodyLine) for (String secret : new String[]{PRIVATE_INPUT, PRIVATE_BODY, PRIVATE_URL, PRIVATE_KEY,

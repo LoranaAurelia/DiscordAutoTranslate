@@ -8,7 +8,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Sole project log output. Fixed diagnostics; raw non-2xx upstream error bodies are the sole content exception.
+ * Sole project log output. Fixed diagnostics; explicit provider errors are the content exception.
  */
 public final class ProjectLog {
     private static final String TAG = "DiscordAutoTranslate";
@@ -53,6 +53,21 @@ public final class ProjectLog {
     /** Serialize gate and both outputs: disabling waits for an already-started write. */
     private static synchronized void emit(int priority, @Nullable String key, String message) {
         if (!enabled || (key != null && !REPORTED.add(key))) return;
+        if (message.length() <= 800) {
+            write(priority, message);
+            return;
+        }
+        // Android log entries have a byte limit; split without cutting a surrogate pair.
+        int part = 1;
+        for (int start = 0; start < message.length();) {
+            int end = Math.min(start + 800, message.length());
+            if (end < message.length() && Character.isHighSurrogate(message.charAt(end - 1))) end--;
+            write(priority, "[part " + part++ + "] " + message.substring(start, end));
+            start = end;
+        }
+    }
+
+    private static void write(int priority, String message) {
         try {
             Log.println(priority, TAG, message);
         } catch (Throwable ignored) {

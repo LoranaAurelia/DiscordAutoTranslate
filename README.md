@@ -59,3 +59,9 @@ API 基础地址示例：`https://api.openai.com/v1`，协议端点由模块追�
 - [项目协作规则](AGENTS.md)
 
 本项目与 Discord Inc. 无关联；Discord 为其商标。使用模块可能违反 Discord 服务条款，请自行评估。
+
+### Fork changes
+
+- Add Discord Android Stable 356.11 (356011) hook profile, verified against its APK DEX signatures and native call paths. Runtime/device validation remains required.
+- OpenAI Chat Completions and Responses no longer send the optional `temperature` field; Anthropic retains its original setting. Enable project logs to capture HTTP/provider error details and translation failures.
+- Enable **Bilingual display** to show the original above the translation for messages, embeds and visual poll labels. Reply previews and image accessibility labels stay single-language; clicking the translation icon still switches to the original.

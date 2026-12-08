@@ -6,17 +6,17 @@
 
 | 工作流 | 用途与触发方式 |
 |---|---|
-| [build.yml](../.github/workflows/build.yml) | 非 `main` 分支 push，或面向 `main` 的 PR，在变更匹配 `app/**`、`build.gradle`、`settings.gradle`、`gradle.properties`、`.github/workflows/**` 时自动运行 Debug 构建；手动可选 Debug/Release |
+| [build.yml](../.github/workflows/build.yml) | 任意分支 push，或面向 `main` 的 PR，在变更匹配 `app/**`、`build.gradle`、`settings.gradle`、`gradle.properties`、`.github/workflows/**` 时自动运行 Debug 构建；手动可选 Debug/Release |
 | [release.yml](../.github/workflows/release.yml) | 仅手动发布；stable 固定来源 main，prerelease 使用指定分支或完整 SHA |
 | [release-notes.yml](../.github/workflows/release-notes.yml) | 更新日志、共享脚本或发布工作流变更时检查说明并生成双模式预览；也可手动触发，不创建发布 |
 
-普通文档/Skill 改动不触发自动构建；`docs/releases/Update-Log.md` 改动只触发发布说明检查，不触发 APK 构建。合并后的 `main` push 不触发这些验证；如需验证，手动选择对应分支。构建工作流执行单元测试、上传 HTML 报告、检查 Xposed 元数据及图标资源、验证 APK 签名并上传 APK。发布工作流先检查并生成更新日志，再执行测试、Release 打包及签名验证后创建 tag/Release。
+普通文档/Skill 改动不触发自动构建；`docs/releases/Update-Log.md` 改动只触发发布说明检查，不触发 APK 构建。合并到 `main` 后，若变更匹配构建路径过滤器，自动触发 APK 构建。构建工作流执行单元测试、上传 HTML 报告、检查 Xposed 元数据及图标资源、验证 APK 签名并上传 APK。发布工作流先检查并生成更新日志，再执行测试、Release 打包及签名验证后创建 tag/Release。
 
 报告验证时提供来源完整 SHA、Actions run 链接及实际结果；下载并读取测试报告中的 tests/failures/skipped。CI 绿色只代表已执行检查通过，不代表所有版本签名、Android 生命周期或设备行为已验证。交付 APK 时核对 artifact 来源，复制后比较 SHA-256。
 
 ## 签名与发布配置
 
-两个工作流均要求仓库 Secrets：
+发布工作流及 Release 构建要求仓库 Secrets；普通 Debug 构建在三个签名 Secrets 均缺省时使用临时证书：
 
 | Secret | 用途 |
 |---|---|
@@ -25,7 +25,7 @@
 | `KEY_ALIAS` | 签名 alias |
 | `LSPOSED_REPO_TOKEN` | 仅 stable 发布要求；对目标模块仓库具有 Contents 读写权限 |
 
-工作流将密钥写入 runner 临时目录，通过 `KEYSTORE_PROPERTIES` 提供给 `app/build.gradle`。Debug/Release 使用同一证书；缺配置明确失败，不产生替代签名。密钥及 properties 不提交、不输出，原始 keystore 应独立离线备份。旧版本覆盖升级要求包名和签名一致。
+工作流将密钥写入 runner 临时目录，通过 `KEYSTORE_PROPERTIES` 提供给 `app/build.gradle`。配置全部签名 Secrets 时 Debug/Release 使用同一证书；缺少全部 Secrets 时只有 Debug 构建会生成一次性签名，无法覆盖安装其他证书签名的版本。部分配置缺失或 Release 缺失配置时明确失败。密钥及 properties 不提交、不输出，原始 keystore 应独立离线备份。旧版本覆盖升级要求包名和签名一致。
 
 发布版本名：stable 填 `X.Y.Z`，须高于最近正式版；prerelease 填 `X.Y.Z-rc.N`，基础版本按工作流校验。versionCode 从全部发布 tag 的高水位递增，tag 为 `<versionCode>-<versionName>`。版本修改只记录到 tag 引用的发布提交，不改写 main，不维护长期发布分支。发布前将来源分支解析并固定到完整 commit SHA，拒绝 tag 作为来源；stable 同步到 `Xposed-Modules-Repo/io.github.wxmyyds.discordautotranslate`，仅创建新发布，已存在或同步出错时明确失败、不覆盖；prerelease 仅发布到源码仓库。运行发布会创建外部产物，须遵循当前用户授权范围。
 
