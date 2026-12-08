@@ -44,6 +44,13 @@ public final class PollHooks {
 
     private PollHooks() {}
 
+    /** Accessibility labels retain single-language output even when visual labels are bilingual. */
+    static boolean accessibilityConversion(Object source) {
+        Scope scope = CURRENT.get();
+        return scope != null && scope.binding != null && scope.binding.structured
+                && scope.binding.accessibility && scope.original == source;
+    }
+
     public static void install(XposedModule module, ClassLoader cl, HookConfiguration config,
             Set<String> installedHookIds, List<XposedInterface.HookHandle> handles) {
         installSetter(module, cl, config, "poll.textSet", false, handles, installedHookIds);
@@ -94,10 +101,7 @@ public final class PollHooks {
                                 throw new IllegalStateException("Configured Poll views unavailable");
                             }
                             View view = (View) binding.receiver;
-                            original = binding.text == null ? null : StructurableTextFactory.primitive(binding.text);
-                            if (binding.text != null && original == null) {
-                                throw new IllegalStateException("Poll structured input construction failed");
-                            }
+                            original = binding.originalContent();
                             key = original == null || !HookBridge.looksLikeSnowflake(binding.messageId) ? null
                                     : bridge.pollStateKey(binding.messageId, binding.slot, original);
                             if (RenderDispatcher.isRerendering()) {
@@ -121,11 +125,22 @@ public final class PollHooks {
                                     "poll binding failed error=" + failure.getClass().getSimpleName());
                             // Stale positional replays must not reach the native bind with invalid args.
                             if (RenderDispatcher.isRerendering()) return null;
-                            try (Scope blocked = new Scope(null, null, null)) {
+                            try (Scope blocked = new Scope(null, null, null);
+                                 InlineIconInjector.HostScope ignored = spec.optBoolean("structuredText", false)
+                                         ? InlineIconInjector.enterCardHost(null, null,
+                                                 java.util.Collections.emptyList(), java.util.Collections.emptyList())
+                                         : null) {
                                 return chain.proceed();
                             }
                         }
-                        try (Scope scope = new Scope(binding, original, key)) {
+                        // 356.11 routes structured poll labels through the native text-conversion hook.
+                        // Scope by exact source identity, including nested answer binds and recycled views.
+                        try (Scope scope = new Scope(binding, original, key);
+                             InlineIconInjector.HostScope host = binding.structured
+                                     ? InlineIconInjector.enterCardHost(answer ? null : (View) binding.receiver,
+                                             answer ? null : key, java.util.Collections.singletonList(original),
+                                             java.util.Collections.singletonList(key))
+                                     : null) {
                             return chain.proceed();
                         }
                     }
@@ -144,11 +159,10 @@ public final class PollHooks {
         if (titleKey != null) { keys.add(titleKey); originals.add(title); }
         for (Object item : PollBinding.options(args, questionSpec)) {
             String slot = PollBinding.optionSlot(item, row, answerSpec);
-            String text = PollBinding.optionText(item, answerSpec);
-            if (text == null || text.trim().isEmpty()) continue;
-            Object original = StructurableTextFactory.primitive(text);
-            if (original == null) throw new IllegalStateException("Poll option input construction failed");
+            Object original = PollBinding.optionOriginal(item, answerSpec);
+            if (original == null) continue;
             String key = bridge.pollStateKey(row, slot, original);
+            if (key == null) continue;
             keys.add(key);
             originals.add(original);
         }
@@ -176,6 +190,27 @@ public final class PollHooks {
                                 || !scope.binding.matches(chain.getThisObject(),
                                         chain.getArg(contentArgument), accessibility)) {
                             return chain.proceed();
+                        }
+                        if (scope.binding.structured) {
+                            // Text was already reconstructed by the native conversion hook. Do not flatten
+                            // the host's spans or overwrite an image accessibility label with raw markers.
+                            Object result = chain.proceed();
+                            if (!accessibility && "question".equals(scope.binding.slot)) {
+                                Object input = chain.getArg(contentArgument);
+                                try {
+                                    if (input instanceof android.text.Spanned) {
+                                        PollIconTouch.attach((TextView) scope.binding.receiver,
+                                                (android.text.Spanned) input);
+                                    } else {
+                                        PollIconTouch.detach((TextView) scope.binding.receiver);
+                                    }
+                                } catch (Throwable failure) {
+                                    ProjectLog.warnOnce("poll.icon.touch.failed",
+                                            "poll icon touch installation failed error="
+                                                    + failure.getClass().getSimpleName());
+                                }
+                            }
+                            return result;
                         }
                         // finishBinding must observe the text after the native setter installs it.
                         try (InlineIconInjector.HostScope iconScope =

@@ -42,6 +42,7 @@ HTTP 累计响应最多 1 MiB 字节，decoder/SSE 累计最多 1 MiB UTF-16 单
 |---|---|---|
 | `auto_translate_enabled` | true | 自动翻译开关 |
 | `logging_enabled` | false | 项目日志开关，不参与翻译版本 |
+| `bilingual_display` | false | 原文+译文显示开关，不参与翻译版本 |
 | `translation_scope` | 默认翻译、无规则 | 单一 JSON 对象：`defaultTranslate`、`servers`、`channels`；规则含字符串 `id/label` 和布尔 `translate` |
 | `api_url` | `https://api.openai.com/v1` | 基础地址，自动追加协议端点 |
 | `api_key` / `extra_headers` | 空 | 密钥及每行 `Name: Value` 的额外头 |
@@ -57,7 +58,7 @@ HTTP 累计响应最多 1 MiB 字节，decoder/SSE 累计最多 1 MiB UTF-16 单
 
 `ConfigurationSync` 是保存、重置、导入和导出的唯一策略。先持久化模块私有 SharedPreferences；本地尚未初始化时从 remote 导入，确认初始化后向 remote 导出。初始化标记随成功事务提交。`PreferenceCommit` 保存失败恢复原键快照并仍报告失败；恢复持久化也失败时本进程阻止读取/同步，直到显式重试成功，不自动更换权威来源。
 
-设置页在既有持久化 executor 上读取和提交配置；包含 poison 检查的权威快照读取也在后台完成，页面重建不会在主线程等待另一个页面的提交锁。`SettingsPersistence` 统一处理读取及停止期间的延后交付；首次读取完成前禁用配置操作。页面弱订阅进程级服务连接，仅未保存草稿写入实例状态，异步完成不得覆盖已恢复草稿或后续编辑。Discord 不监听 remote preferences 变化，**保存并成功同步后重启 Discord 生效**。自动翻译、项目日志与流式请求统一使用原生 Switch；名称和描述反映当前草稿的开启/关闭状态，加载中或配置无效时显示对应状态，不将不可用占位值描述为已关闭。切换仅修改草稿，仍走原有保存/同步链；流式说明区分 SSE 与非流式 JSON，完整校验后才显示译文。
+设置页在既有持久化 executor 上读取和提交配置；包含 poison 检查的权威快照读取也在后台完成，页面重建不会在主线程等待另一个页面的提交锁。`SettingsPersistence` 统一处理读取及停止期间的延后交付；首次读取完成前禁用配置操作。页面弱订阅进程级服务连接，仅未保存草稿写入实例状态，异步完成不得覆盖已恢复草稿或后续编辑。Discord 不监听 remote preferences 变化，**保存并成功同步后重启 Discord 生效**。自动翻译、双语显示、项目日志与流式请求统一使用原生 Switch；名称和描述反映当前草稿的开启/关闭状态，加载中或配置无效时显示对应状态，不将不可用占位值描述为已关闭。切换仅修改草稿，仍走原有保存/同步链；流式说明区分 SSE 与非流式 JSON，完整校验后才显示译文。
 
 ### 翻译范围
 
@@ -100,5 +101,5 @@ HTTP 累计响应最多 1 MiB 字节，decoder/SSE 累计最多 1 MiB UTF-16 单
 
 - **设置页进程：logcat**，标签为 `DiscordAutoTranslate`。页面不挂载 LSPosed 框架输出；不需要 LSPosed 连接，也不需要重启页面。必须将“项目日志”开关设为开启并成功保存后生效，或加载/导入已确认本地保存的值；草稿切换、草稿测试和失败的本地提交都不能强行开启日志。保存成功先应用已确认本地快照，再输出保存结果；远程同步失败仍与本地保存成功分开记录。成功保存关闭开关或重置为默认配置后，连该成功结果日志也不输出。
 - **Discord 进程：logcat + LSPosed 项目日志**，框架输出仅由模块入口挂载，使用 remote 配置。因此需保存并同步成功后重启 Discord，设置页的 logcat 诊断与 Discord 的 LSPosed 诊断不是同一进程/目的地。
-- 网络请求收到非 2xx 状态时，`JsonApiEngine` 将 HTTP 状态和上游响应正文交给统一错误结果；设置页测试结果原样显示正文，`ProjectLog` 在日志开关启用时也原样记录正文。HTTP 200 后的协议/译文错误不把成功响应正文当作错误详情。
-- 项目诊断不主动输出原请求正文、译文、消息身份、链接或凭据；**非 2xx 上游错误响应正文是明确允许展示和记录的例外**，不进入缓存或任务状态。错误响应正文可能包含上述敏感内容，分享日志或截图前应检查。
+- 网络请求收到非 2xx 状态时，`JsonApiEngine` 将 HTTP 状态和上游响应正文交给统一错误结果；设置页测试结果原样显示正文，`ProjectLog` 在日志开关启用时也原样记录正文。HTTP 2xx 内显式 JSON/SSE 错误信封的 error、incomplete_details 或顶层 code/type/param/message 字段也记录到已启用的日志；不转储成功响应正文。长日志拆分以避免 logcat 截断。
+- 项目诊断不主动输出原请求正文、译文、消息身份、链接或凭据；**非 2xx 上游错误响应正文与显式 JSON/SSE 错误字段是允许记录的例外**，不进入缓存或任务状态。错误响应正文可能包含上述敏感内容，分享日志或截图前应检查。
