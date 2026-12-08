@@ -328,6 +328,28 @@ public class TranslationScopeBridgeTest {
         for (TranslationScope after : changed) assertPolicyInvalidates(scope, after);
     }
 
+    @Test
+    public void globalBilingualToggleRetainsTranslationsAndClearsOriginalOverride() {
+        Config.Snapshot before = snapshot(true, TranslationScope.ALL);
+        bridge.updateConfig(before);
+        String hash = Scheduler.contentHash("hello", before.version());
+        StateStore.Entry entry = store.obtain(ROW, hash);
+        assertTrue(store.useCached(entry, "你好"));
+        assertTrue(store.toggle(ROW));
+        TranslationCache.get().put(hash, "你好");
+        int generation = store.generation();
+        Config.Snapshot bilingual = Config.read(new io.github.wxmyyds.discordautotranslate.core.MemoryPrefs()
+                .put(Config.KEY_BILINGUAL, true));
+        assertEquals(before.version(), bilingual.version());
+        bridge.updateConfig(bilingual);
+        assertTrue(bridge.bilingualDisplay());
+        assertFalse(entry.showingOriginal);
+        assertSame(entry, store.peek(ROW));
+        assertEquals("你好", entry.translatedText);
+        assertEquals("你好", TranslationCache.get().get(hash));
+        assertEquals(generation, store.generation());
+    }
+
     private void assertPolicyInvalidates(TranslationScope scope, TranslationScope changedScope) {
         Config.Snapshot before = snapshot(true, scope);
         // The row remains allowed, proving the obsolete callback is rejected by ownership,

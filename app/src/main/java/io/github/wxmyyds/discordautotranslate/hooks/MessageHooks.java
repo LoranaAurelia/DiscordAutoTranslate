@@ -365,6 +365,9 @@ public final class MessageHooks {
                                 "message.textConversion Discord callers="
                                         + discordCallers());
                         boolean replyTranslationApplied = false;
+                        boolean bilingualApplied = false;
+                        String bilingualPlainSource = null;
+                        String bilingualTranslation = null;
                         TextExtractor.Result extracted = null;
                         try {
                             String messageId = resolvedMessageId;
@@ -394,6 +397,13 @@ public final class MessageHooks {
                                                 + " replacementClass=" + replacement.getClass().getName());
                                         renderArgs[contentArgument] = replacement;
                                         replyTranslationApplied = replyConversion;
+                                        bilingualApplied = bilingual;
+                                        if (bilingual && extracted != null && extracted.opaqueNodeCount == 0
+                                                && extracted.segmentCount == 1
+                                                && !extracted.text.contains("<x") && !extracted.text.contains("<keep")) {
+                                            bilingualPlainSource = extracted.text.trim();
+                                            bilingualTranslation = translated.trim();
+                                        }
                                     } else {
                                         ProjectLog.info("message translation replacement rejected"
                                                 + " sourceClass=" + source.getClass().getName());
@@ -408,10 +418,28 @@ public final class MessageHooks {
                                             + t.getClass().getName());
                             renderArgs[contentArgument] = source;
                             replyTranslationApplied = false;
+                            bilingualApplied = false;
                         }
 
                         // 宿主渲染只执行一次；图标注入失败时保留原始渲染结果。
                         Object rendered = chain.proceed(renderArgs);
+                        if (bilingualApplied && bilingualPlainSource != null && rendered instanceof CharSequence) {
+                            String plain = rendered.toString();
+                            boolean hasSource = plain.contains(bilingualPlainSource);
+                            boolean hasTranslation = plain.contains(bilingualTranslation);
+                            ProjectLog.info("bilingual native result sourcePresent=" + hasSource
+                                    + " translationPresent=" + hasTranslation);
+                            // Preserve the native builder, and guarantee both lines for genuinely plain
+                            // text if a host normalization step unexpectedly dropped the original.
+                            if (!hasSource && hasTranslation && rendered instanceof Editable
+                                    && extracted != null && (extracted.tree == null
+                                    || (extracted.tree.root.children.size() == 1
+                                    && extracted.tree.root.children.get(0).kind
+                                    == io.github.wxmyyds.discordautotranslate.core.ContentTree.Kind.TEXT))) {
+                                ((Editable) rendered).insert(0, bilingualPlainSource + "\n\n");
+                                ProjectLog.warn("bilingual plain source restored after native conversion");
+                            }
+                        }
                         if (replyTranslationApplied) {
                             // Native singleLine mode does not remove embedded LF or NewLine
                             // nodes. Project only after canonical alignment and rendering,

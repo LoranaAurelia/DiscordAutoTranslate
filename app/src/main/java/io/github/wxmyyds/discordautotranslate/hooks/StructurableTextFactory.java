@@ -122,9 +122,24 @@ public final class StructurableTextFactory {
                 try {
                     Constructor<?> textCtor = sTextCtor;
                     if (textCtor == null) return rejectFactory("TEXT_CONSTRUCTOR");
+                    List<io.github.wxmyyds.discordautotranslate.core.ContentTree.Node> originals =
+                            extracted.tree.root.children;
+                    // A single ordinary native text node can carry both lines itself.
+                    // No adjacent-node boundary or host text-node coalescing is involved.
+                    if (originals.size() == 1 && replaced.size() == 1
+                            && originals.get(0).kind == io.github.wxmyyds.discordautotranslate.core.ContentTree.Kind.TEXT
+                            && originals.get(0).text != null) {
+                        Object nativeText = replaced.get(0);
+                        String translatedText = Reflect.callString(nativeText, "getContent");
+                        if (translatedText != null) {
+                            Object combined = textCtor.newInstance(originals.get(0).text + "\n\n" + translatedText);
+                            Object out = annotated(java.util.Collections.singletonList(combined));
+                            return out == null ? rejectFactory("BILINGUAL_ANNOTATED_CONSTRUCTOR") : out;
+                        }
+                    }
                     List<Object> both = new java.util.ArrayList<>();
                     for (io.github.wxmyyds.discordautotranslate.core.ContentTree.Node node
-                            : extracted.tree.root.children) {
+                            : originals) {
                         both.add(node.original);
                     }
                     both.add(textCtor.newInstance("\n\n"));

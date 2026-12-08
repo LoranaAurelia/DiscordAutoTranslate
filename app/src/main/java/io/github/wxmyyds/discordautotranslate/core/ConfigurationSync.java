@@ -163,8 +163,20 @@ public final class ConfigurationSync {
         try {
             SharedPreferences.Editor editor = remote.edit();
             values.stage(editor);
-            return result(direction, editor.commit() ? Status.SUCCESS
-                    : Status.REMOTE_COMMIT_FAILED, localCommitted, transaction, null);
+            if (!editor.commit()) {
+                return result(direction, Status.REMOTE_COMMIT_FAILED, localCommitted, transaction, null);
+            }
+            // The new switch must round-trip through the module-side remote store.
+            // A successful binder write is not enough if the framework retained a stale value.
+            boolean expected = Boolean.TRUE.equals(values.raw.get(Config.KEY_BILINGUAL));
+            Object actual = remote.getAll().get(Config.KEY_BILINGUAL);
+            if (actual != null && !(actual instanceof Boolean)
+                    || expected != Boolean.TRUE.equals(actual)) {
+                return result(direction, Status.REMOTE_COMMIT_FAILED, localCommitted, transaction,
+                        new IllegalStateException("Bilingual preference readback mismatch"));
+            }
+            ProjectLog.info("settings remote bilingual=" + expected);
+            return result(direction, Status.SUCCESS, localCommitted, transaction, null);
         } catch (Throwable failure) {
             return result(direction, Status.REMOTE_COMMIT_FAILED, localCommitted,
                     transaction, failure);

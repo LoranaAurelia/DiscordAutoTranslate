@@ -325,6 +325,22 @@ public class ConfigurationSyncTest {
     }
 
     @Test
+    public void bilingualBooleanIsExplicitlySavedLocallyAndRemotely() {
+        for (boolean enabled : new boolean[]{true, false}) {
+            FakePrefs local = localBeforeImport();
+            FakePrefs remote = remoteValues();
+            local.outcomes.add(true);
+            remote.outcomes.add(true);
+            Config.Snapshot snapshot = Config.read(new MemoryPrefs()
+                    .put(Config.KEY_BILINGUAL, enabled));
+            assertTrue(ConfigurationSync.save(local.prefs, remote.prefs, snapshot).succeeded());
+            assertEquals(enabled, local.disk.get(Config.KEY_BILINGUAL));
+            assertEquals(enabled, remote.disk.get(Config.KEY_BILINGUAL));
+            assertEquals(enabled, ConfigurationSync.loadLocal(local.prefs).snapshot.bilingual);
+        }
+    }
+
+    @Test
     public void loggingBooleanImportsAndExportsBothValues() {
         assertTrue(ConfigurationSync.CONFIG_KEYS.contains(Config.KEY_LOGGING_ENABLED));
         for (boolean enabled : new boolean[]{true, false}) {

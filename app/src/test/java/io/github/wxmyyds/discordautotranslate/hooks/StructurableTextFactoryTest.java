@@ -259,6 +259,19 @@ public class StructurableTextFactoryTest {
     }
 
     @Test
+    public void bilingualPlainAnnotatedUsesOneCompleteNativeTextNode() {
+        TextContentNode text = new TextContentNode("hello");
+        AnnotatedStructurableText original = new AnnotatedStructurableText(list(text));
+        Object result = StructurableTextFactory.forPlannedTranslation(original, "你好",
+                TextExtractor.extract(original), true);
+        assertNotNull(result);
+        List<?> nodes = ((AnnotatedStructurableText) result).getContent();
+        assertEquals(1, nodes.size());
+        assertEquals("hello\n\n你好", ((TextContentNode) nodes.get(0)).getContent());
+        assertEquals("hello", text.getContent());
+    }
+
+    @Test
     public void bilingualAnnotatedRetainsBothNativeTrees() {
         TextContentNode text = new TextContentNode("hello");
         EmojiContentNode emoji = new EmojiContentNode("1");

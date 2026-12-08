@@ -38,7 +38,7 @@ final class PersistentTranslationCache {
     private long totalBytes;
     private boolean initialized;
     private final ThreadPoolExecutor io = new ThreadPoolExecutor(1, 1, 30L, TimeUnit.SECONDS,
-            new ArrayBlockingQueue<>(1024), runnable -> {
+            new ArrayBlockingQueue<>(256), runnable -> {
                 Thread thread = new Thread(runnable, "DAT-cache");
                 thread.setDaemon(true);
                 return thread;

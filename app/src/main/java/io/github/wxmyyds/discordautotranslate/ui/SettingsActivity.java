@@ -1007,7 +1007,8 @@ public class SettingsActivity extends Activity implements XposedServiceConnectio
                         toast(getString(R.string.toast_saved));
                         updateStatus(getString(remoteResult && remote == remotePrefs
                                 && savedServiceGeneration == serviceGeneration
-                                ? R.string.status_saved_restart : R.string.status_sync_pending));
+                                ? R.string.status_saved_restart
+                                : remote == null ? R.string.status_sync_pending : R.string.status_sync_failed));
                     }
                     // A new connection blocked by this save gets its one sync attempt;
                     // this is not a retry against the already attempted remote store.
