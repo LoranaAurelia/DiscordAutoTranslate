@@ -25,7 +25,7 @@ Debug、Release 与发布工作流必须使用同一个固定签名。以下仓�
 | `KEY_ALIAS` | 签名 alias |
 | `LSPOSED_REPO_TOKEN` | 仅 stable 发布要求；对目标模块仓库具有 Contents 读写权限 |
 
-另需在 Settings → Secrets and variables → Actions → Variables 中配置公开证书指纹 `SIGNING_CERT_SHA256`（SHA-256，64 位十六进制）。签名初始化脚本 [setup-signing.ps1](../.github/scripts/setup-signing.ps1) 在 Windows PowerShell 中使用已登录的 GitHub CLI 和 JDK 生成一次性长期密钥、上传三个加密 Secrets、固定证书指纹并触发 Debug 构建。默认备份位置为用户目录下的 `.dat-signing/release.jks`；密码由操作者输入，必须保存至自己的密码管理器。脚本绝不覆盖现有本地 keystore，不允许更改已固定的指纹。
+另需在 Settings → Secrets and variables → Actions → Variables 中配置公开证书指纹 `SIGNING_CERT_SHA256`（SHA-256，64 位十六进制）。签名初始化脚本 [setup-signing.py](../.github/scripts/setup-signing.py)（Linux/Windows，另有 [PowerShell 版](../.github/scripts/setup-signing.ps1)）使用 Python 3.8+、已登录的 GitHub CLI 和 JDK 生成一次性长期密钥、上传三个加密 Secrets、固定证书指纹并触发 Debug 构建。默认备份位置为用户目录下的 `.dat-signing/release.jks`；密码由操作者输入，必须保存至自己的密码管理器。脚本绝不覆盖现有本地 keystore，不允许更改已固定的指纹。
 
 工作流将密钥写入 runner 临时目录，通过 `KEYSTORE_PROPERTIES` 提供给 `app/build.gradle`。构建前使用 keytool 检查 keystore 证书指纹，产物上传/发布前使用 apksigner 检查每个 APK 的唯一签名证书。密钥缺失、证书变化或校验失败均直接停止，不再生成临时签名或上传错误签名的 APK。不要删除或更换签名 Secrets 与指纹；离线保留原始 keystore 与密码。旧临时签名的私钥未保留，无法签发与之兼容的更新，迁移到固定签名时需最后一次卸载旧模块。之后相同包名、签名和不低于已安装版本的 APK 可直接覆盖更新。
 
