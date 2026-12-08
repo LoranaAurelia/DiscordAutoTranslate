@@ -13,13 +13,13 @@
     <string name="confirm_reset_saved_settings">Permanently delete all saved settings and sync the reset when LSPosed is available. Continue?</string>
     <string name="status_resetting">Resetting saved settings…</string>
     <string name="status_reset_failed">Reset failed. Settings remain locked. %1$s</string>
-    <string name="status_reset_saved_restart">Settings reset and synced. Restart Discord.</string>
+    <string name="status_reset_saved_restart">Settings reset and synced. Restart Discord if needed.</string>
     <string name="status_reset_sync_pending">Local settings reset. Waiting for LSPosed to reconnect and sync.</string>
     <string name="status_reset_sync_failed">Local settings reset, but remote sync failed.</string>
     <string name="status_save_failed">Save failed (%1$s).</string>
     <string name="status_save_persist_failed">Settings could not be saved.</string>
     <string name="status_saving">Saving…</string>
-    <string name="status_saved_restart">Saved. Restart Discord to apply the changes.</string>
+    <string name="status_saved_restart">Saved and synced. Changes apply in Discord; restart if needed.</string>
     <string name="toast_saved">Settings saved.</string>
     <string name="label_translation">Auto-translation</string>
     <string name="label_logging">Project logs</string>
@@ -38,7 +38,7 @@
     <string name="hint_streaming_protocol">Select a valid protocol that supports streaming.</string>
     <string name="hint_switch_loading">Reading saved settings.</string>
     <string name="hint_switch_invalid">Saved settings are invalid. Reset them first.</string>
-    <string name="hint_switch_draft">Switches show the current draft. Save, sync, and restart Discord to apply changes there.</string>
+    <string name="hint_switch_draft">Save and sync settings to apply changes in Discord. Restart Discord if the framework does not deliver updates.</string>
     <string name="label_protocol">Provider protocol</string>
     <string name="hint_protocol">Enter the API base URL ending in /v1. The protocol endpoint is added automatically.</string>
     <string name="label_streaming">Streaming requests</string>
@@ -144,6 +144,6 @@
     <string name="scope_explanation">Channel rules override server rules, then the default policy. Delete a rule to inherit. Global off blocks new translations. Apply only updates this draft; save and sync settings, then restart Discord. Copy a server or channel ID in Discord developer mode to add a rule.</string>
     <string name="scope_summary">%1$s · %2$d server rules · %3$d channel rules</string>
     <string name="label_bilingual">Bilingual display</string>
-    <string name="hint_bilingual_on">Show the original above the translation.</string>
-    <string name="hint_bilingual_off">Display only the translation; tap its icon for the original.</string>
+    <string name="hint_bilingual_on">Show the original above the translation. Applies automatically when other settings have no unsaved edits; otherwise tap Save.</string>
+    <string name="hint_bilingual_off">Display only the translation; tap its icon for the original. Applies automatically when other settings have no unsaved edits; otherwise tap Save.</string>
 </resources>

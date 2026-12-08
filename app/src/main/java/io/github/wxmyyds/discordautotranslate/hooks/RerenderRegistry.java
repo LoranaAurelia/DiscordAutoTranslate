@@ -169,6 +169,33 @@ public final class RerenderRegistry {
         }
     }
 
+    /** Repaint each currently attached native host once, using its latest registered binding. */
+    public static synchronized void rerenderVisible() {
+        Map<View, Map.Entry<String, Target>> latest = new IdentityHashMap<>();
+        for (Map.Entry<String, List<Target>> entry : TARGETS.entrySet()) {
+            synchronized (entry.getValue()) {
+                for (Target target : entry.getValue()) {
+                    View host = target.contentView.get();
+                    if (host == null || !host.isAttachedToWindow()) continue;
+                    Map.Entry<String, Target> previous = latest.get(host);
+                    if (previous == null || target.registration > previous.getValue().registration) {
+                        latest.put(host, new java.util.AbstractMap.SimpleImmutableEntry<>(entry.getKey(), target));
+                    }
+                }
+            }
+        }
+        for (Map.Entry<View, Map.Entry<String, Target>> host : latest.entrySet()) {
+            View view = host.getKey();
+            String key = host.getValue().getKey();
+            Target target = host.getValue().getValue();
+            if (!stillBound(key, HookBridge.get().messageIdOf(view))) continue;
+            Object receiver = target.invocationTarget.get();
+            if (!java.lang.reflect.Modifier.isStatic(target.method.getModifiers()) && receiver == null) continue;
+            RenderDispatcher.requestRerender(view, key, receiver, target.method, target.args,
+                    () -> isCurrentRegistration(key, target) && view.isAttachedToWindow());
+        }
+    }
+
     public static synchronized void clear() {
         TARGETS.clear();
     }

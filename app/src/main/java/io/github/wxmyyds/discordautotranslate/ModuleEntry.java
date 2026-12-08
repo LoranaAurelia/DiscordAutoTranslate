@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -14,6 +16,7 @@ import io.github.wxmyyds.discordautotranslate.core.HookCleanup;
 import io.github.wxmyyds.discordautotranslate.core.HookConfiguration;
 import io.github.wxmyyds.discordautotranslate.core.HookConfigurationLoader;
 import io.github.wxmyyds.discordautotranslate.core.ModuleResources;
+import io.github.wxmyyds.discordautotranslate.core.MemoryPrefs;
 import io.github.wxmyyds.discordautotranslate.core.ProjectLog;
 import io.github.wxmyyds.discordautotranslate.core.Scheduler;
 import io.github.wxmyyds.discordautotranslate.core.StateStore;
@@ -66,6 +69,9 @@ public class ModuleEntry extends XposedModule {
     private volatile boolean restartRequired;
     private volatile boolean bootstrapInstalled;
     private volatile HookConfiguration hookConfiguration;
+    private volatile SharedPreferences watchedPreferences;
+    private Handler preferencesHandler;
+    private SharedPreferences.OnSharedPreferenceChangeListener preferenceListener;
 
     // ------------------------------------------------------------ 生命周期
 
@@ -268,6 +274,7 @@ public class ModuleEntry extends XposedModule {
             }
             hookConfiguration = config;
             HookRuntime.activate();
+            startWatchingPreferences();
         } catch (Throwable failure) {
             restartRequired = true;
             try {
@@ -312,6 +319,7 @@ public class ModuleEntry extends XposedModule {
     /** Successful teardown and partial installation cleanup use the same ordered lifecycle. */
     private void clearRuntime() {
         try {
+            stopWatchingPreferences();
             if (!HookRuntime.suspendAndAwait(2000L)) {
                 throw new IllegalStateException("Runtime calls have not drained; restart Discord required");
             }
@@ -359,13 +367,81 @@ public class ModuleEntry extends XposedModule {
 
     private void reloadConfig() {
         try {
-            final SharedPreferences prefs = getRemotePreferences(Config.GROUP);
-            Config.Snapshot snapshot = Config.read(prefs);
-            ProjectLog.configure(snapshot);
-            HookBridge.get().updateConfig(snapshot);
+            applyPreferences(getRemotePreferences(Config.GROUP));
         } catch (Throwable t) {
-            ProjectLog.configure(Config.invalidSnapshot());
-            HookBridge.get().updateConfig(Config.invalidSnapshot());
+            applySnapshot(Config.invalidSnapshot());
+        }
+    }
+
+    /** Copy a single remote map so a multi-key commit cannot mix two snapshots. */
+    private void applyPreferences(SharedPreferences prefs) {
+        Config.Snapshot snapshot;
+        try {
+            MemoryPrefs values = new MemoryPrefs();
+            for (java.util.Map.Entry<String, ?> e : prefs.getAll().entrySet()) {
+                values.put(e.getKey(), e.getValue());
+            }
+            snapshot = Config.read(values);
+        } catch (Throwable failure) {
+            snapshot = Config.invalidSnapshot();
+        }
+        applySnapshot(snapshot);
+    }
+
+    private void applySnapshot(Config.Snapshot snapshot) {
+        ProjectLog.configure(snapshot);
+        HookBridge.get().updateConfig(snapshot);
+        ProjectLog.info("settings applied bilingual=" + snapshot.bilingual
+                + " enabled=" + snapshot.enabled + " valid=" + (snapshot.configError == null));
+    }
+
+    /** Remote preference callbacks may arrive on a binder thread and once per changed key.
+     * Coalesce the commit, then apply and rerender on the main thread. */
+    private void startWatchingPreferences() {
+        stopWatchingPreferences();
+        try {
+            SharedPreferences prefs = getRemotePreferences(Config.GROUP);
+            Handler handler = new Handler(Looper.getMainLooper());
+            Runnable reload = () -> {
+                try (HookRuntime.Lease lease = HookRuntime.enter()) {
+                    if (lease == null || watchedPreferences != prefs) return;
+                    applyPreferences(prefs);
+                }
+            };
+            SharedPreferences.OnSharedPreferenceChangeListener listener = (changed, key) -> {
+                if (watchedPreferences != prefs) return;
+                handler.removeCallbacks(reload);
+                handler.postDelayed(reload, 100L);
+            };
+            watchedPreferences = prefs;
+            preferencesHandler = handler;
+            preferenceListener = listener;
+            prefs.registerOnSharedPreferenceChangeListener(listener);
+            // Close the gap between the initial configuration read and registration.
+            applyPreferences(prefs);
+            ProjectLog.info("remote settings listener registered");
+        } catch (Throwable failure) {
+            stopWatchingPreferences();
+            ProjectLog.warn("remote settings listener unavailable; restart Discord after saving; error="
+                    + failure.getClass().getSimpleName());
+        }
+    }
+
+    private void stopWatchingPreferences() {
+        SharedPreferences prefs = watchedPreferences;
+        watchedPreferences = null;
+        SharedPreferences.OnSharedPreferenceChangeListener listener = preferenceListener;
+        preferenceListener = null;
+        Handler handler = preferencesHandler;
+        preferencesHandler = null;
+        if (handler != null) handler.removeCallbacksAndMessages(null);
+        if (prefs != null && listener != null) {
+            try {
+                prefs.unregisterOnSharedPreferenceChangeListener(listener);
+            } catch (Throwable failure) {
+                ProjectLog.warn("remote settings listener cleanup failed error="
+                        + failure.getClass().getSimpleName());
+            }
         }
     }
 }

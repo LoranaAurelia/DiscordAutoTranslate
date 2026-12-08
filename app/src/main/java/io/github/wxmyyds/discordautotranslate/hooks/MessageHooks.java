@@ -382,13 +382,14 @@ public final class MessageHooks {
                                         && e.status == StateStore.Status.TRANSLATED
                                         && !HookBridge.get().showingOriginal(messageId, e)) ? e.translatedText : null;
                                 if (translated != null) {
+                                    boolean bilingual = HookBridge.get().bilingualDisplay()
+                                            && !replyConversion && !PollHooks.accessibilityConversion(source);
                                     Object replacement = StructurableTextFactory.forPlannedTranslation(
-                                            original, translated, extracted,
-                                            HookBridge.get().bilingualDisplay() && !replyConversion
-                                                    && !PollHooks.accessibilityConversion(source));
+                                            original, translated, extracted, bilingual);
                                     if (replacement != null) {
                                         ProjectLog.info("message translation replacement applied"
                                                 + " route=" + (replyConversion ? "reply-canonical" : "body")
+                                                + " bilingual=" + bilingual
                                                 + " sourceClass=" + original.getClass().getName()
                                                 + " replacementClass=" + replacement.getClass().getName());
                                         renderArgs[contentArgument] = replacement;

@@ -143,6 +143,13 @@ public final class StateStore {
         return true;
     }
 
+    /** A global display-mode change clears individual original-only overrides without losing results. */
+    public synchronized void resetDisplayChoices() {
+        for (Entry entry : entries.values()) {
+            if (entry.status == Status.TRANSLATED) entry.showingOriginal = false;
+        }
+    }
+
     public synchronized boolean toggle(String id) {
         Entry entry = entries.get(id);
         if (entry == null || entry.status != Status.TRANSLATED || entry.translatedText == null) return false;

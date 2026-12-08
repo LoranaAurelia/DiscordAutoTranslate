@@ -578,8 +578,15 @@ public class SettingsActivity extends Activity implements XposedServiceConnectio
         hint.setTextSize(12f);
         parent.addView(hint, matchWrap());
         input.setOnCheckedChangeListener((button, checked) -> {
+            // A standalone display toggle is applied immediately. Never commit unrelated
+            // unsaved API edits as a side effect of toggling display mode.
+            boolean autoSave = setting == SettingsToggleText.Setting.BILINGUAL
+                    && !loadingUi && configurationLoaded && !persistedConfigInvalid
+                    && !hasUnsavedChanges && started && !destroyed
+                    && !saveInProgress && !syncInProgress && !persistence.isLoading();
             updateToggleText(input, hint, setting);
             markDirty();
+            if (autoSave) save();
         });
         updateToggleText(input, hint, setting);
         return hint;
@@ -1067,7 +1074,7 @@ public class SettingsActivity extends Activity implements XposedServiceConnectio
         scopeButton.setEnabled(canOpenScopeEditor());
         scopeSummary.setVisibility(persistedConfigInvalid ? View.INVISIBLE : View.VISIBLE);
         loggingInput.setEnabled(formAvailable);
-        bilingualInput.setEnabled(formAvailable);
+        bilingualInput.setEnabled(formAvailable && available);
         updateToggleText(bilingualInput, bilingualHint, SettingsToggleText.Setting.BILINGUAL);
         updateToggleText(enabledInput, enabledHint, SettingsToggleText.Setting.TRANSLATION);
         updateToggleText(loggingInput, loggingHint, SettingsToggleText.Setting.LOGGING);

@@ -152,14 +152,24 @@ public final class HookBridge {
         Scheduler.get().setMaxConcurrency(c.maxConcurrency);
 
         // version() 已包含密钥/额外请求头指纹：凭据变更同样会使缓存与在途结果失效。
-        if (old == null || !old.version().equals(c.version())
-                || !old.translationScope.sameMatchingPolicy(c.translationScope)) {
+        boolean invalidatesTranslation = old == null || !old.version().equals(c.version())
+                || !old.translationScope.sameMatchingPolicy(c.translationScope);
+        boolean displayChanged = old != null && old.bilingual != c.bilingual;
+        if (invalidatesTranslation) {
             StateStore.get().onNewGeneration();
             TranslationCache.get().clear();
             CardState.clear();
         }
         // 引擎随配置重建，保证下一次请求使用最新配置。
         this.engine = new JsonApiEngine(c);
+        if (displayChanged) {
+            // The global mode is a new display choice, not a new translation request.
+            StateStore.get().resetDisplayChoices();
+            CardState.resetDisplayChoices();
+        }
+        if (displayChanged || invalidatesTranslation || old == null || old.enabled != c.enabled) {
+            RerenderRegistry.rerenderVisible();
+        }
     }
 
     // ---------------------------------------------------------------- 视图映射

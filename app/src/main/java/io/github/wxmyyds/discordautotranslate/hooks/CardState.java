@@ -80,5 +80,9 @@ final class CardState {
         return card;
     }
 
+    static synchronized void resetDisplayChoices() {
+        for (Card card : CARDS.values()) card.showingOriginal = false;
+    }
+
     static synchronized void clear() { CARDS.clear(); }
 }

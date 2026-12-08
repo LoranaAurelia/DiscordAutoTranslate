@@ -13,13 +13,13 @@
     <string name="confirm_reset_saved_settings">将永久删除全部已保存的设置，并在 LSPosed 可用时同步重置。是否继续？</string>
     <string name="status_resetting">正在重置已保存的设置…</string>
     <string name="status_reset_failed">重置失败，设置仍锁定。%1$s</string>
-    <string name="status_reset_saved_restart">设置已重置并同步，请重启 Discord。</string>
+    <string name="status_reset_saved_restart">设置已重置并同步，必要时重启 Discord。</string>
     <string name="status_reset_sync_pending">本机设置已重置，等待 LSPosed 重连同步。</string>
     <string name="status_reset_sync_failed">本机设置已重置，但远程同步失败。</string>
     <string name="status_save_failed">保存失败（%1$s）。</string>
     <string name="status_save_persist_failed">设置未能保存。</string>
     <string name="status_saving">正在保存…</string>
-    <string name="status_saved_restart">已保存；重启 Discord 后生效。</string>
+    <string name="status_saved_restart">已保存并同步；设置将在 Discord 中更新，必要时重启。</string>
     <string name="toast_saved">设置已保存。</string>
     <string name="label_translation">自动翻译</string>
     <string name="label_logging">项目日志</string>
@@ -38,7 +38,7 @@
     <string name="hint_streaming_protocol">请选择支持流式请求的有效协议。</string>
     <string name="hint_switch_loading">正在读取已保存设置。</string>
     <string name="hint_switch_invalid">已保存设置无效，请先重置。</string>
-    <string name="hint_switch_draft">开关显示当前草稿；Discord 中的变更需保存、同步并重启后生效。</string>
+    <string name="hint_switch_draft">保存并同步后更新 Discord；若框架未通知变更，请重启 Discord。</string>
     <string name="label_protocol">服务协议</string>
     <string name="hint_protocol">API URL 填写到 /v1，系统会自动追加协议端点。</string>
     <string name="label_streaming">流式请求</string>
@@ -144,6 +144,6 @@
     <string name="scope_explanation">频道规则优先于服务器规则，再使用默认策略。删除规则即继承。全局关闭阻止新翻译。“应用”仅更新草稿，之后请保存、同步设置并重启 Discord。在 Discord 开发者模式中复制服务器或频道 ID 后添加规则。</string>
     <string name="scope_summary">%1$s · %2$d 条服务器规则 · %3$d 条频道规则</string>
     <string name="label_bilingual">双语显示</string>
-    <string name="hint_bilingual_on">在译文上方同时显示原文。</string>
-    <string name="hint_bilingual_off">仅显示译文；点击翻译图标可查看原文。</string>
+    <string name="hint_bilingual_on">在译文上方同时显示原文。无其他未保存设置时自动保存，否则请点击保存。</string>
+    <string name="hint_bilingual_off">仅显示译文；点击翻译图标可查看原文。无其他未保存设置时自动保存，否则请点击保存。</string>
 </resources>
