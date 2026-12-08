@@ -129,6 +129,8 @@ public final class StructurableTextFactory {
                     }
                     both.add(textCtor.newInstance("\n\n"));
                     both.addAll(replaced);
+                    ProjectLog.info("bilingual native tree prepared originalNodes="
+                            + extracted.tree.root.children.size() + " translatedNodes=" + replaced.size());
                     replaced = both;
                 } catch (ReflectiveOperationException | RuntimeException failure) {
                     return rejectFactory("BILINGUAL_CONSTRUCTOR");

@@ -70,6 +70,7 @@ public class ModuleEntry extends XposedModule {
     private volatile boolean bootstrapInstalled;
     private volatile HookConfiguration hookConfiguration;
     private volatile SharedPreferences watchedPreferences;
+    private String cacheDirectory;
     private Handler preferencesHandler;
     private SharedPreferences.OnSharedPreferenceChangeListener preferenceListener;
 
@@ -115,6 +116,7 @@ public class ModuleEntry extends XposedModule {
             if (hookConfiguration != null) {
                 state.putInt("hookVersionCode", hookConfiguration.versionCode());
             }
+            if (cacheDirectory != null) state.putString("cacheDirectory", cacheDirectory);
             param.setSavedInstanceState(state);
             release();
             return true;
@@ -144,6 +146,7 @@ public class ModuleEntry extends XposedModule {
         if (savedState instanceof Bundle) {
             Bundle bundle = (Bundle) savedState;
             restoredVersionCode = bundle.getInt("hookVersionCode", -1);
+            cacheDirectory = bundle.getString("cacheDirectory");
             if (restoredVersionCode >= 0) {
                 try {
                     // Reload from the new APK, never reactivate the old generation's
@@ -239,6 +242,14 @@ public class ModuleEntry extends XposedModule {
                 ProjectLog.warn("no hook profile for Discord versionCode=" + versionCode);
                 return;
             }
+            try {
+                java.io.File cache = context.getCacheDir();
+                if (cache != null) {
+                    cacheDirectory = new java.io.File(cache, "dat-translation-cache-v1").getAbsolutePath();
+                }
+            } catch (RuntimeException unavailable) {
+                ProjectLog.warn("persistent cache directory unavailable");
+            }
             install(cl, config);
             installed = true;
         } catch (Throwable t) {
@@ -266,6 +277,9 @@ public class ModuleEntry extends XposedModule {
             Scheduler.MainThread.install();
             RenderDispatcher.install();
             reloadConfig();
+            if (cacheDirectory != null) {
+                TranslationCache.attachDisk(new java.io.File(cacheDirectory));
+            }
             MessageHooks.install(this, cl, config, installedHookIds, hooks);
             EmbedHooks.install(this, cl, config, installedHookIds, hooks);
             PollHooks.install(this, cl, config, installedHookIds, hooks);
@@ -341,7 +355,9 @@ public class ModuleEntry extends XposedModule {
             RenderDispatcher.reset();
             StateStore.get().onNewGeneration();
             HookBridge.get().reset();
-            TranslationCache.reset();
+            if (!TranslationCache.resetAndAwait(2000L)) {
+                throw new IllegalStateException("Cache worker did not stop; restart Discord required");
+            }
             RerenderRegistry.clear();
             StructurableTextFactory.reset();
             ModuleResources.reset();

@@ -210,7 +210,7 @@ public final class ConfigurationSync {
             Map<String, Object> raw = new LinkedHashMap<>();
             raw.put(Config.KEY_ENABLED, snapshot.enabled);
             raw.put(Config.KEY_LOGGING_ENABLED, snapshot.loggingEnabled);
-            putUnlessDefault(raw, Config.KEY_BILINGUAL, snapshot.bilingual, Config.DEF_BILINGUAL);
+            raw.put(Config.KEY_BILINGUAL, snapshot.bilingual);
             if (!TranslationScope.ALL.equals(snapshot.translationScope)) {
                 raw.put(Config.KEY_TRANSLATION_SCOPE, snapshot.translationScope.toJson());
             }

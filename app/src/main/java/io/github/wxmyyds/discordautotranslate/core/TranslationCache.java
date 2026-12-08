@@ -2,6 +2,7 @@ package io.github.wxmyyds.discordautotranslate.core;
 
 import androidx.annotation.Nullable;
 
+import java.io.File;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -43,12 +44,33 @@ public final class TranslationCache {
         return c;
     }
 
-    /** 热重载：丢弃缓存，避免旧代次的对象图被保留。 */
-    public static void reset() {
-        synchronized (TranslationCache.class) {
-            sInstance = null;
+    /** Enable a persistent tier under the scoped app's private Android cache directory. */
+    public static void attachDisk(File directory) {
+        TranslationCache cache = get();
+        synchronized (cache) {
+            if (cache.disk == null && directory != null) {
+                cache.disk = new PersistentTranslationCache(directory, 20000, 64L * 1024 * 1024);
+            }
         }
     }
+
+    /** Finish queued cache mutations before unloading the module; never delete disk entries. */
+    public static boolean resetAndAwait(long timeoutMs) {
+        synchronized (TranslationCache.class) {
+            TranslationCache cache = sInstance;
+            if (cache == null) return true;
+            PersistentTranslationCache disk = cache.disk;
+            if (disk != null && !disk.closeAndAwait(timeoutMs)) return false;
+            sInstance = null;
+            return true;
+        }
+    }
+
+    public static void reset() {
+        if (!resetAndAwait(2000L)) throw new IllegalStateException("Cache worker did not stop");
+    }
+
+    private volatile PersistentTranslationCache disk;
 
     private final int maxEntries;
     private final LinkedHashMap<String, String> lru;
@@ -69,19 +91,33 @@ public final class TranslationCache {
         return lru.get(key);
     }
 
+    /** Worker-only lookup: check memory again, then consult the serialized disk tier. */
+    @Nullable
+    public String getPersistent(String key) throws InterruptedException {
+        String cached = get(key);
+        if (cached != null) return cached;
+        PersistentTranslationCache backend = disk;
+        return backend == null ? null : backend.get(key);
+    }
+
     public synchronized void put(String key, String translated) {
         if (key == null || translated == null || translated.isEmpty()) {
             return;
         }
-        lru.put(key, translated);
+        String previous = lru.put(key, translated);
+        PersistentTranslationCache backend = disk;
+        if (backend != null && !translated.equals(previous)) backend.put(key, translated);
     }
 
     public synchronized void remove(String key) {
         if (key != null) {
             lru.remove(key);
+            PersistentTranslationCache backend = disk;
+            if (backend != null) backend.remove(key);
         }
     }
 
+    /** Only the runtime tier is cleared on config/scope changes. The disk key already namespaces requests. */
     public synchronized void clear() {
         lru.clear();
     }

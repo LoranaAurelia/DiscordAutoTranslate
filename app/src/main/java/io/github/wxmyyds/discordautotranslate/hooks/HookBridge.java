@@ -454,6 +454,7 @@ public final class HookBridge {
         // 缓存命中：直接出结果，不发请求（需求 §5.6）。
         String cached = TranslationCache.get().get(hash);
         if (cached != null) {
+            ProjectLog.info("translation memory cache hit (no API request)");
             if (StateStore.get().useCached(entry, cached)) refreshTranslation(messageId);
             return;
         }
@@ -473,7 +474,33 @@ public final class HookBridge {
         TranslationTaskId task = StateStore.get().begin(entry);
         if (task == null) return;
         refreshTranslation(messageId);
-        Scheduler.get().submit(task, requestText, engine,
+        // Disk lookup occurs on the scheduler's worker, not during message binding.
+        // Cancellation still belongs to the same underlying HTTP engine.
+        final Scheduler.Engine delegate = engine;
+        final TranslationCache cache = TranslationCache.get();
+        Scheduler.Engine cachedEngine = new Scheduler.Engine() {
+            @Override public String translate(String text) throws Exception {
+                String saved = cache.getPersistent(hash);
+                if (saved != null) {
+                    if (io.github.wxmyyds.discordautotranslate.core.Segments.plainTextViolation(saved, text) == null) {
+                        ProjectLog.info("translation cache hit (no API request)");
+                        return saved;
+                    }
+                    cache.remove(hash);
+                }
+                if (Thread.currentThread().isInterrupted()
+                        || !HookRuntime.isActive() || !translationAllowed(task.messageId, config)
+                        || !StateStore.get().owns(task)) {
+                    throw new TranslationException(TranslationException.Kind.CANCELLED, "任务已失效");
+                }
+                return delegate.translate(text);
+            }
+
+            @Override public void cancel(Thread worker) {
+                delegate.cancel(worker);
+            }
+        };
+        Scheduler.get().submit(task, requestText, cachedEngine,
                 identity -> HookRuntime.isActive() && translationAllowed(identity.messageId, config)
                         && StateStore.get().owns(identity),
                 (identity, accepted, translated, error) -> {
