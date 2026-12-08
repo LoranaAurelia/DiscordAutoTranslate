@@ -16,7 +16,7 @@
 
 ## 签名与发布配置
 
-两个工作流均要求仓库 Secrets：
+发布工作流及 Release 构建要求仓库 Secrets；普通 Debug 构建在三个签名 Secrets 均缺省时使用临时证书：
 
 | Secret | 用途 |
 |---|---|
@@ -25,7 +25,7 @@
 | `KEY_ALIAS` | 签名 alias |
 | `LSPOSED_REPO_TOKEN` | 仅 stable 发布要求；对目标模块仓库具有 Contents 读写权限 |
 
-工作流将密钥写入 runner 临时目录，通过 `KEYSTORE_PROPERTIES` 提供给 `app/build.gradle`。Debug/Release 使用同一证书；缺配置明确失败，不产生替代签名。密钥及 properties 不提交、不输出，原始 keystore 应独立离线备份。旧版本覆盖升级要求包名和签名一致。
+工作流将密钥写入 runner 临时目录，通过 `KEYSTORE_PROPERTIES` 提供给 `app/build.gradle`。配置全部签名 Secrets 时 Debug/Release 使用同一证书；缺少全部 Secrets 时只有 Debug 构建会生成一次性签名，无法覆盖安装其他证书签名的版本。部分配置缺失或 Release 缺失配置时明确失败。密钥及 properties 不提交、不输出，原始 keystore 应独立离线备份。旧版本覆盖升级要求包名和签名一致。
 
 发布版本名：stable 填 `X.Y.Z`，须高于最近正式版；prerelease 填 `X.Y.Z-rc.N`，基础版本按工作流校验。versionCode 从全部发布 tag 的高水位递增，tag 为 `<versionCode>-<versionName>`。版本修改只记录到 tag 引用的发布提交，不改写 main，不维护长期发布分支。发布前将来源分支解析并固定到完整 commit SHA，拒绝 tag 作为来源；stable 同步到 `Xposed-Modules-Repo/io.github.wxmyyds.discordautotranslate`，仅创建新发布，已存在或同步出错时明确失败、不覆盖；prerelease 仅发布到源码仓库。运行发布会创建外部产物，须遵循当前用户授权范围。
 

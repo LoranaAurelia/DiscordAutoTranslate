@@ -65,7 +65,26 @@ public final class JsonApiEngine implements Scheduler.Engine {
 
     @Override
     public String translate(String text) throws Exception {
-        return execute(text, true).translated;
+        try {
+            return execute(text, true).translated;
+        } catch (TranslationException failure) {
+            if (failure.kind() != TranslationException.Kind.CANCELLED) {
+                String detail = failure.getMessage();
+                if (failure.kind() == TranslationException.Kind.CONFIG) {
+                    detail = "configuration invalid";
+                } else if (detail != null) {
+                    detail = detail.replaceAll("（[0-9]+/[0-9]+）", "");
+                }
+                ProjectLog.warn("api.translation.failure kind=" + failure.kind()
+                        + " reason=" + failure.reason() + " httpStatus=" + failure.httpStatus()
+                        + " detail=" + detail + " cause=" + (failure.getCause() == null
+                        ? "none" : failure.getCause().getClass().getName()));
+            }
+            throw failure;
+        } catch (Exception failure) {
+            ProjectLog.warn("api.translation.failure exception=" + failure.getClass().getName());
+            throw failure;
+        }
     }
 
     /** Connection probes share all request/decoder ownership, but do not judge translation safety. */

@@ -83,20 +83,30 @@ jobs:
         with:
           gradle-version: '9.6.0'
 
-      # 构建和测试配置都要求同一正式签名；缺少 Secret 时明确失败。
+      # Fork Debug 可无 Secrets 构建；Release 仍必须使用持久化签名。
       - name: Inject signing keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          BUILD_TYPE: ${{ inputs.build_type || 'Debug' }}
         run: |
           set -euo pipefail
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
-            echo "::error::Required signing secrets are missing" >&2
+          mkdir -p "$RUNNER_TEMP/keystore"
+          if [ -z "$KEYSTORE_BASE64" ] && [ -z "$KEYSTORE_PASSWORD" ] && [ -z "$KEY_ALIAS" ] && [ "$BUILD_TYPE" = Debug ]; then
+            echo "::warning::Ephemeral debug signing; configure signing secrets for repeatable upgrades."
+            KEYSTORE_PASSWORD=$(openssl rand -hex 24)
+            echo "::add-mask::$KEYSTORE_PASSWORD"
+            KEY_ALIAS=debug
+            keytool -genkeypair -storetype JKS -keystore "$RUNNER_TEMP/keystore/release.jks" \
+              -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 3650 -dname 'CN=DiscordAutoTranslate Fork Debug'
+          elif [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keystore/release.jks"
+          else
+            echo "::error::Configure all three signing secrets (required for Release); partial configuration is invalid" >&2
             exit 1
           fi
-          mkdir -p "$RUNNER_TEMP/keystore"
-          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keystore/release.jks"
           chmod 600 "$RUNNER_TEMP/keystore/release.jks"
           printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
             "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEYSTORE_PASSWORD" \

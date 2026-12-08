@@ -18,13 +18,13 @@ import java.util.Map;
  *
  * <ul>
  *   <li>{@link Config#PROTOCOL_OPENAI_COMPATIBLE}：{@code POST /v1/chat/completions}，
- *       请求体为 {@code messages}（system + user）+ {@code temperature:0} +
+ *       请求体为 {@code messages}（system + user）+ 
  *       {@code stream} 由设置开关决定；流式时译文从 SSE 帧累积，非流式时
  *       从 {@code choices.0.message.content} 提取。不携带 {@code frequency_penalty}：
  *       频率惩罚抑制重复 token，而广告/刷屏类原文本身就是大段重复，惩罚会
  *       促使模型跳过或改写重复段落，与「逐块照译、保留重复」直接冲突。</li>
  *   <li>{@link Config#PROTOCOL_OPENAI_RESPONSES}：{@code POST /v1/responses}，
- *       请求体为 {@code instructions} + {@code input} + {@code temperature:0} +
+ *       请求体为 {@code instructions} + {@code input} + 
  *       {@code stream}。流式按 {@code response.output_text.delta} 收集文本，
  *       {@code response.completed} 校验完成；两种模式都按 {@code output} 中的
  *       message/output_text 顺序提取译文，跳过 reasoning 项。</li>
@@ -40,7 +40,7 @@ import java.util.Map;
  */
 public final class Protocols {
 
-    /** 旧版默认模板的采样参数：temperature 0 降低采样随机性（不保证服务端完全确定）。 */
+    /** Anthropic 的采样参数；OpenAI 协议省略可选采样参数。 */
     private static final int TEMPERATURE = 0;
 
     /**
@@ -113,7 +113,6 @@ public final class Protocols {
                 body.put("stream", streaming);
                 body.put("instructions", prompt);
                 body.put("input", wrapped);
-                body.put("temperature", TEMPERATURE);
             } else if (Config.PROTOCOL_ANTHROPIC_MESSAGES.equals(protocol)) {
                 // system 是顶层字段而非消息；max_tokens 为该协议必填项。
                 body.put("system", prompt);
@@ -137,7 +136,6 @@ public final class Protocols {
                 messages.put(system);
                 messages.put(user);
                 body.put("messages", messages);
-                body.put("temperature", TEMPERATURE);
                 body.put("stream", streaming);
             } else {
                 throw new TranslationException(TranslationException.Kind.CONFIG,
@@ -264,6 +262,13 @@ public final class Protocols {
 
         private void onEvent(String event, String data) throws TranslationException {
             if ("error".equals(event)) {
+                try {
+                    Object payload = JsonPath.parse(data);
+                    if (payload instanceof JSONObject) logProviderError((JSONObject) payload);
+                    else ProjectLog.warn("api.provider.error non-object SSE error event");
+                } catch (TranslationException malformed) {
+                    ProjectLog.warn("api.provider.error malformed SSE error event");
+                }
                 throw parseError("服务返回流式错误事件");
             }
             if (!anthropic && responses == null && "[DONE]".equals(data)) {
@@ -276,6 +281,7 @@ public final class Protocols {
             }
             JSONObject frame = (JSONObject) parsed;
             if (frame.has("error") || "error".equals(optionalString(frame.opt("type"), "type"))) {
+                logProviderError(frame);
                 throw parseError("服务返回流式错误事件");
             }
             if (responses != null) {
@@ -377,6 +383,8 @@ public final class Protocols {
             }
             sequence = next;
             if ("response.failed".equals(type) || "response.incomplete".equals(type)) {
+                JSONObject response = frame.optJSONObject("response");
+                logProviderError(response == null ? frame : response);
                 throw parseError(TranslationException.Reason.GENERATION_STOPPED,
                         "Responses 生成失败或不完整");
             }
@@ -465,6 +473,30 @@ public final class Protocols {
         }
     }
 
+    /** Log designated provider error fields, never a successful response or request body. */
+    private static void logProviderError(JSONObject envelope) {
+        Object error = envelope.opt("error");
+        Object incomplete = envelope.opt("incomplete_details");
+        if (error != null && error != JSONObject.NULL) {
+            ProjectLog.warn("api.provider.error details=" + error);
+        }
+        if (incomplete != null && incomplete != JSONObject.NULL) {
+            ProjectLog.warn("api.provider.error incomplete_details=" + incomplete);
+        }
+        if (error == null || error == JSONObject.NULL) {
+            StringBuilder detail = new StringBuilder();
+            for (String key : new String[]{"code", "type", "param", "message"}) {
+                Object value = envelope.opt(key);
+                if (value instanceof String && !((String) value).isEmpty()) {
+                    detail.append(' ').append(key).append('=').append(value);
+                }
+            }
+            if (envelope.opt("message") instanceof String || envelope.opt("code") instanceof String) {
+                ProjectLog.warn("api.provider.error" + detail);
+            }
+        }
+    }
+
     /** Chat/Messages JSON must not extract success-shaped text from an error wrapper. */
     private static JSONObject requireJsonResponse(String responseBody) throws TranslationException {
         Object root = JsonPath.parse(responseBody);
@@ -473,6 +505,7 @@ public final class Protocols {
         }
         JSONObject json = (JSONObject) root;
         if (json.has("error") || "error".equals(optionalString(json.opt("type"), "type"))) {
+            logProviderError(json);
             throw parseError("服务返回 JSON 错误响应");
         }
         return json;
@@ -544,6 +577,7 @@ public final class Protocols {
         if ((status != null && !"completed".equals(status))
                 || (response.has("error") && !response.isNull("error"))
                 || (response.has("incomplete_details") && !response.isNull("incomplete_details"))) {
+            logProviderError(response);
             throw parseError(TranslationException.Reason.GENERATION_STOPPED,
                     "Responses 生成失败或不完整");
         }
