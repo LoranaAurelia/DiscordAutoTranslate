@@ -1,7 +1,7 @@
 name: Build module APK
 
 # 依据项目规则：编译/打包/构建产物只能通过 GitHub Actions 执行，禁止本地构建。
-# 触发方式：手动触发（workflow_dispatch），或向 main 的 PR、以及功能分支推送时自动构建验证。
+# 触发方式：手动触发（workflow_dispatch），或向 main 的 PR、以及任意分支推送时自动构建验证。
 on:
   workflow_dispatch:
     inputs:
@@ -24,7 +24,6 @@ on:
       - '.github/workflows/**'
 
   push:
-    branches-ignore: [ main ]
     paths:
       - 'app/**'
       - 'build.gradle'

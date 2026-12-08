@@ -6,11 +6,11 @@
 
 | 工作流 | 用途与触发方式 |
 |---|---|
-| [build.yml](../.github/workflows/build.yml) | 非 `main` 分支 push，或面向 `main` 的 PR，在变更匹配 `app/**`、`build.gradle`、`settings.gradle`、`gradle.properties`、`.github/workflows/**` 时自动运行 Debug 构建；手动可选 Debug/Release |
+| [build.yml](../.github/workflows/build.yml) | 任意分支 push，或面向 `main` 的 PR，在变更匹配 `app/**`、`build.gradle`、`settings.gradle`、`gradle.properties`、`.github/workflows/**` 时自动运行 Debug 构建；手动可选 Debug/Release |
 | [release.yml](../.github/workflows/release.yml) | 仅手动发布；stable 固定来源 main，prerelease 使用指定分支或完整 SHA |
 | [release-notes.yml](../.github/workflows/release-notes.yml) | 更新日志、共享脚本或发布工作流变更时检查说明并生成双模式预览；也可手动触发，不创建发布 |
 
-普通文档/Skill 改动不触发自动构建；`docs/releases/Update-Log.md` 改动只触发发布说明检查，不触发 APK 构建。合并后的 `main` push 不触发这些验证；如需验证，手动选择对应分支。构建工作流执行单元测试、上传 HTML 报告、检查 Xposed 元数据及图标资源、验证 APK 签名并上传 APK。发布工作流先检查并生成更新日志，再执行测试、Release 打包及签名验证后创建 tag/Release。
+普通文档/Skill 改动不触发自动构建；`docs/releases/Update-Log.md` 改动只触发发布说明检查，不触发 APK 构建。合并到 `main` 后，若变更匹配构建路径过滤器，自动触发 APK 构建。构建工作流执行单元测试、上传 HTML 报告、检查 Xposed 元数据及图标资源、验证 APK 签名并上传 APK。发布工作流先检查并生成更新日志，再执行测试、Release 打包及签名验证后创建 tag/Release。
 
 报告验证时提供来源完整 SHA、Actions run 链接及实际结果；下载并读取测试报告中的 tests/failures/skipped。CI 绿色只代表已执行检查通过，不代表所有版本签名、Android 生命周期或设备行为已验证。交付 APK 时核对 artifact 来源，复制后比较 SHA-256。
 
