@@ -143,4 +143,7 @@
     <string name="scope_error_action">Select Translate or Do not translate</string>
     <string name="scope_explanation">Channel rules override server rules, then the default policy. Delete a rule to inherit. Global off blocks new translations. Apply only updates this draft; save and sync settings, then restart Discord. Copy a server or channel ID in Discord developer mode to add a rule.</string>
     <string name="scope_summary">%1$s · %2$d server rules · %3$d channel rules</string>
+    <string name="label_bilingual">Bilingual display</string>
+    <string name="hint_bilingual_on">Show the original above the translation.</string>
+    <string name="hint_bilingual_off">Display only the translation; tap its icon for the original.</string>
 </resources>

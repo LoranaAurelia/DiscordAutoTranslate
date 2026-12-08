@@ -127,9 +127,11 @@ public class SettingsActivity extends Activity implements XposedServiceConnectio
     private EditText concurrencyInput;
     private Switch enabledInput;
     private Switch loggingInput;
+    private Switch bilingualInput;
     private Switch streamingInput;
     private TextView enabledHint;
     private TextView loggingHint;
+    private TextView bilingualHint;
     private TextView streamingHint;
     private TextView statusText;
     private TextView resultText;
@@ -222,6 +224,7 @@ public class SettingsActivity extends Activity implements XposedServiceConnectio
         draft.putBoolean("enabled", enabledInput.isChecked());
         draft.putString("scope", scopeDraft.toJson());
         draft.putBoolean("logging", loggingInput.isChecked());
+        draft.putBoolean("bilingual", bilingualInput.isChecked());
         draft.putBoolean("streaming", streamingInput.isChecked());
         draft.putInt("protocol", protocolSpinner.getSelectedItemPosition());
         draft.putString("language", selectedTargetLanguage());
@@ -246,6 +249,7 @@ public class SettingsActivity extends Activity implements XposedServiceConnectio
             scopeDraft = TranslationScope.parse(draft.getString("scope"));
             updateScopeSummary();
             loggingInput.setChecked(draft.getBoolean("logging", Config.DEF_LOGGING_ENABLED));
+            bilingualInput.setChecked(draft.getBoolean("bilingual", Config.DEF_BILINGUAL));
             protocolSpinner.setSelection(draft.getInt("protocol"));
             streamingInput.setChecked(draft.getBoolean("streaming"));
             String language = draft.getString("language");
@@ -395,6 +399,8 @@ public class SettingsActivity extends Activity implements XposedServiceConnectio
 
         enabledInput = new Switch(this);
         enabledHint = addToggle(root, enabledInput, SettingsToggleText.Setting.TRANSLATION);
+        bilingualInput = new Switch(this);
+        bilingualHint = addToggle(root, bilingualInput, SettingsToggleText.Setting.BILINGUAL);
 
         scopeButton = new Button(this);
         scopeButton.setText(R.string.scope_title);
@@ -777,6 +783,7 @@ public class SettingsActivity extends Activity implements XposedServiceConnectio
             scopeDraft = TranslationScope.ALL;
             scopeSummary.setText("");
             loggingInput.setChecked(false);
+            bilingualInput.setChecked(false);
             streamingInput.setChecked(false);
             protocolSpinner.setSelection(AdapterView.INVALID_POSITION);
             targetLanguageSpinner.setSelection(AdapterView.INVALID_POSITION);
@@ -850,6 +857,7 @@ public class SettingsActivity extends Activity implements XposedServiceConnectio
             scopeDraft = snapshot.translationScope;
             updateScopeSummary();
             loggingInput.setChecked(snapshot.loggingEnabled);
+            bilingualInput.setChecked(snapshot.bilingual);
             protocolSpinner.setSelection(positionOf(snapshot.protocol));
             streamingInput.setChecked(snapshot.streaming);
             updateStreamingAvailability();
@@ -1059,6 +1067,8 @@ public class SettingsActivity extends Activity implements XposedServiceConnectio
         scopeButton.setEnabled(canOpenScopeEditor());
         scopeSummary.setVisibility(persistedConfigInvalid ? View.INVISIBLE : View.VISIBLE);
         loggingInput.setEnabled(formAvailable);
+        bilingualInput.setEnabled(formAvailable);
+        updateToggleText(bilingualInput, bilingualHint, SettingsToggleText.Setting.BILINGUAL);
         updateToggleText(enabledInput, enabledHint, SettingsToggleText.Setting.TRANSLATION);
         updateToggleText(loggingInput, loggingHint, SettingsToggleText.Setting.LOGGING);
         protocolSpinner.setEnabled(formAvailable);
@@ -1108,6 +1118,7 @@ public class SettingsActivity extends Activity implements XposedServiceConnectio
         memoryPrefs.put(Config.KEY_ENABLED, enabledInput.isChecked());
         memoryPrefs.put(Config.KEY_TRANSLATION_SCOPE, scopeDraft.toJson());
         memoryPrefs.put(Config.KEY_LOGGING_ENABLED, loggingInput.isChecked());
+        memoryPrefs.put(Config.KEY_BILINGUAL, bilingualInput.isChecked());
         memoryPrefs.put(Config.KEY_PROTOCOL,
                 protocolAt(protocolSpinner.getSelectedItemPosition()));
         memoryPrefs.put(Config.KEY_STREAMING, streamingInput.isChecked());

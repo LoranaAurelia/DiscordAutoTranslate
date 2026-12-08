@@ -7,8 +7,13 @@ final class PollTextProjection {
     private PollTextProjection() {}
 
     static String display(String original, StateStore.Entry state, CardState.Card card) {
-        return card != null && !card.showingOriginal()
-                && state != null && state.status == StateStore.Status.TRANSLATED && state.translatedText != null
-                ? state.translatedText : original;
+        return display(original, state, card, false);
+    }
+
+    static String display(String original, StateStore.Entry state, CardState.Card card, boolean bilingual) {
+        if (card == null || card.showingOriginal() || state == null
+                || state.status != StateStore.Status.TRANSLATED || state.translatedText == null) return original;
+        return bilingual && original != null && !original.isEmpty()
+                ? original + "\n\n" + state.translatedText : state.translatedText;
     }
 }

@@ -125,6 +125,10 @@ public final class HookBridge {
     private final IdentityMessageMap contentIdentityToMessageId = new IdentityMessageMap();
 
     private volatile Config.Snapshot config = Config.read(null);
+
+    boolean bilingualDisplay() {
+        return config.bilingual;
+    }
     private volatile Scheduler.Engine engine = new JsonApiEngine(config);
 
     private HookBridge() {

@@ -23,6 +23,9 @@ public final class Config {
     public static final String KEY_ENABLED = "auto_translate_enabled";
     public static final boolean DEF_ENABLED = true;
 
+    public static final String KEY_BILINGUAL = "bilingual_display";
+    public static final boolean DEF_BILINGUAL = false;
+
     // ---- 翻译范围（默认策略、服务器及频道规则）----
     public static final String KEY_TRANSLATION_SCOPE = "translation_scope";
 
@@ -134,6 +137,7 @@ public final class Config {
     public static class Snapshot {
         public final boolean enabled;
         public final boolean loggingEnabled;
+        public final boolean bilingual;
         public final TranslationScope translationScope;
         public final String apiUrl;
         public final String apiKey;
@@ -154,6 +158,7 @@ public final class Config {
         Snapshot(SharedPreferences p) {
             enabled = readBoolean(p, KEY_ENABLED, DEF_ENABLED);
             loggingEnabled = readBoolean(p, KEY_LOGGING_ENABLED, DEF_LOGGING_ENABLED);
+            bilingual = readBoolean(p, KEY_BILINGUAL, DEF_BILINGUAL);
             translationScope = p.contains(KEY_TRANSLATION_SCOPE)
                     ? TranslationScope.parse(p.getString(KEY_TRANSLATION_SCOPE, null)) : TranslationScope.ALL;
             apiUrl = str(p, KEY_API_URL, DEF_API_URL);
@@ -173,6 +178,7 @@ public final class Config {
         private Snapshot(String error) {
             enabled = DEF_ENABLED;
             loggingEnabled = DEF_LOGGING_ENABLED;
+            bilingual = DEF_BILINGUAL;
             translationScope = TranslationScope.ALL;
             apiUrl = DEF_API_URL;
             apiKey = DEF_API_KEY;

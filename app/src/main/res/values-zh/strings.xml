@@ -143,4 +143,7 @@
     <string name="scope_error_action">请选择翻译或不翻译</string>
     <string name="scope_explanation">频道规则优先于服务器规则，再使用默认策略。删除规则即继承。全局关闭阻止新翻译。“应用”仅更新草稿，之后请保存、同步设置并重启 Discord。在 Discord 开发者模式中复制服务器或频道 ID 后添加规则。</string>
     <string name="scope_summary">%1$s · %2$d 条服务器规则 · %3$d 条频道规则</string>
+    <string name="label_bilingual">双语显示</string>
+    <string name="hint_bilingual_on">在译文上方同时显示原文。</string>
+    <string name="hint_bilingual_off">仅显示译文；点击翻译图标可查看原文。</string>
 </resources>

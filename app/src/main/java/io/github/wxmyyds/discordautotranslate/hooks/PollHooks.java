@@ -188,7 +188,8 @@ public final class PollHooks {
                                 TextExtractor.Result extracted = TextExtractor.extract(scope.original);
                                 StateStore.Entry state = HookBridge.get().matchingState(scope.key, extracted);
                                 display = HookBridge.get().scopeAllowsDisplay(scope.key)
-                                        ? PollTextProjection.display(scope.binding.text, state, CardState.forKey(scope.key))
+                                        ? PollTextProjection.display(scope.binding.text, state, CardState.forKey(scope.key),
+                                                !accessibility && HookBridge.get().bilingualDisplay())
                                         : scope.binding.text;
                                 if (!accessibility && "question".equals(scope.binding.slot)) {
                                     android.text.SpannableStringBuilder text =

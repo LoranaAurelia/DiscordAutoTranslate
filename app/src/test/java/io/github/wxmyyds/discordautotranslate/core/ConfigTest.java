@@ -35,6 +35,17 @@ public class ConfigTest {
         }
     }
 
+    @Test
+    public void bilingualDisplayDoesNotInvalidateTranslationCache() {
+        Config.Snapshot defaults = Config.read(new MemoryPrefs());
+        assertFalse(defaults.bilingual);
+        Config.Snapshot both = Config.read(new MemoryPrefs().put(Config.KEY_BILINGUAL, true));
+        assertTrue(both.isUsable());
+        assertTrue(both.bilingual);
+        assertEquals(defaults.version(), both.version());
+        assertTrue(Config.read(new MemoryPrefs().put(Config.KEY_BILINGUAL, "true")).configError != null);
+    }
+
     /** 空配置（什么都没存）应全部使用默认值。 */
     @Test
     public void emptyPrefsUseAllDefaults() {
